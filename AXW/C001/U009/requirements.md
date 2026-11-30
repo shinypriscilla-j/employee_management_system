@@ -45,12 +45,13 @@
 | Negative decimal | -10.5 | 13.10 |
 | Rounded up | 37.77 | 99.99 |
 | More than 2 decimal places | 25.123456 | 77.22 |
-| Leading zero | 025 | 77.00 |
+| Single zero before the point | 0.5 | 32.90 |
 | No digit before the point | .5 | 32.90 |
 | Nothing after the point | 5. | 41.00 |
 | Absolute zero (lower limit) | -273.15 | -459.67 |
 | Upper limit | 1000000 | 1800032.00 |
 | Empty | (nothing) | "Please enter a temperature" |
+| Leading zero | 025 | "Please enter a valid temperature" |
 | Below absolute zero | -273.16 | "Please enter a valid temperature" |
 | Above upper limit | 1000000.01 | "Please enter a valid temperature" |
 | Leading plus | +25 | "Please enter a valid temperature" |
@@ -93,7 +94,7 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 
 | ID | Rule | Used In |
 |---|---|---|
-| BR-04 | Only plain numbers are valid. A leading zero, a missing digit before the point and nothing after the point are still plain numbers. | AC-01, AC-05 |
+| BR-04 | Only plain numbers are valid. A missing digit before the point and nothing after the point are still plain numbers. A leading zero before other digits (e.g. 025) is invalid; a single 0 before the point (0, 0.5, -0) is valid. | AC-01, AC-05 |
 | BR-05 | Temperatures below absolute zero (-273.15 °C) are invalid | AC-01, AC-05 |
 | BR-06 | An empty input shows "Please enter a temperature" | AC-01, AC-05 |
 | BR-07 | Temperatures above 1,000,000 °C are invalid | AC-01, AC-05 |
@@ -103,7 +104,8 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 | ID | Question | Decision and Reason | Affects | Status |
 |---|---|---|---|---|
 | Q-01 | What is the largest temperature that can be converted? | 1,000,000 °C. Anything above it is invalid. The BA asked for a fixed limit so that out-of-range input has a defined outcome. | FR-02, AC-01, AC-05 | Answered |
-| Q-02 | Are 025, .5, 5., -0 and 25.123456 valid? | All valid. -0 gives 32.00, and input with more than 2 decimal places is rounded under BR-02. These forms are still plain numbers. | AC-01 | Answered |
+| Q-02 | Are 025, .5, 5., -0 and 25.123456 valid? | .5, 5., -0 and 25.123456 are valid. -0 gives 32.00, and input with more than 2 decimal places is rounded under BR-02. (025 was first answered valid; changed by Q-06.) | AC-01 | Answered |
 | Q-03 | How is the result shown? | As the number only, with 2 decimal places (e.g. 77.00) | FR-01, AC-01 | Answered |
 | Q-04 | What happens to an earlier result when the next attempt fails? | It is removed and only the message is shown, so a stale result is never shown beside an error | FR-02, AC-02 | Answered |
 | Q-05 | What is the user told when the conversion can't be done, and does the conversion service use the same messages as the screen? | "Unable to convert the temperature. Please try again." The service uses the same two messages as the screen, so the user always sees the same wording. | FR-04, AC-04, AC-05 | Answered |
+| Q-06 | Is a temperature with a leading zero (025) valid? | No. A leading zero before other digits is invalid and shows "Please enter a valid temperature". A single 0 before the point (0, 0.5, -0) stays valid. Raised during design; replaces the 025 part of Q-02. | BR-04, AC-01 | Answered |
