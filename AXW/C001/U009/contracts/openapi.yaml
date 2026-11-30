@@ -1,0 +1,165 @@
+openapi: 3.1.0
+info:
+  title: Temperature Conversion API
+  version: 1.0.0
+  description: >
+    Converts a Celsius temperature to Fahrenheit, rounded to 2 decimal places (AXW-C001-U009).
+    Called only by the converter screen. Stores nothing. No authentication (D-001).
+servers:
+  - url: /api/v1
+    description: Host not yet known; the same spec applies to every environment.
+paths:
+  /temperature-conversions:
+    post:
+      operationId: convertTemperature
+      summary: Convert a Celsius temperature to Fahrenheit (FR-01, FR-02)
+      security: []
+      parameters:
+        - name: X-Correlation-ID
+          in: header
+          required: true
+          description: Traces the request in the logs.
+          schema:
+            type: string
+            format: uuid
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversionRequest'
+            examples:
+              valid:
+                summary: AC-01 Positive whole number
+                value: { celsius: "25" }
+      responses:
+        '200':
+          description: Converted (FR-01, AC-01, AC-05/Valid)
+          headers:
+            X-Correlation-ID:
+              schema: { type: string, format: uuid }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversionResult'
+              examples:
+                positive:
+                  summary: AC-01 Positive whole number (25)
+                  value: { fahrenheit: "77.00" }
+                absoluteZero:
+                  summary: AC-01 Absolute zero (-273.15)
+                  value: { fahrenheit: "-459.67" }
+                upperLimit:
+                  summary: AC-01 Upper limit (1000000)
+                  value: { fahrenheit: "1800032.00" }
+        '400':
+          description: >
+            Refused. TMP-4001 when celsius is missing, null or empty (BR-06).
+            TMP-4002 when celsius is not a plain number, is out of range, or the body is not valid JSON
+            (BR-04, BR-05, BR-07, Q-06).
+          headers:
+            X-Correlation-ID:
+              schema: { type: string, format: uuid }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                empty:
+                  summary: AC-05 Empty
+                  value:
+                    error:
+                      code: TMP-4001
+                      message: Please enter a temperature
+                      field: celsius
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-11-30T10:15:30Z'
+                invalid:
+                  summary: AC-05 Not a number (abc)
+                  value:
+                    error:
+                      code: TMP-4002
+                      message: Please enter a valid temperature
+                      field: celsius
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-11-30T10:15:30Z'
+        '500':
+          description: Unexpected failure (AC-04)
+          headers:
+            X-Correlation-ID:
+              schema: { type: string, format: uuid }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                unexpected:
+                  summary: AC-04 Conversion unavailable
+                  value:
+                    error:
+                      code: TMP-5000
+                      message: Unable to convert the temperature. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-11-30T10:15:30Z'
+components:
+  schemas:
+    ConversionRequest:
+      type: object
+      required: [celsius]
+      additionalProperties: false
+      properties:
+        celsius:
+          type: string
+          description: >
+            The temperature exactly as typed (D-006). Missing, null or "" gives TMP-4001.
+            Otherwise it must be a plain number (BR-04, Q-06): optional "-", a whole part that is "0" or
+            does not start with "0" (may be left out when decimals follow, e.g. ".5"), optional "." and
+            decimal places, at least one digit. No "+", spaces, thousands separators or exponents.
+            Range -273.15 to 1000000 inclusive (BR-05, BR-07). Anything else gives TMP-4002.
+          pattern: '^-?(?:(?:0|[1-9][0-9]*)(?:\.[0-9]*)?|\.[0-9]+)$'
+          examples: ["25", "-10.5", "0.5", ".5", "5.", "-0", "-273.15", "1000000"]
+    ConversionResult:
+      type: object
+      required: [fahrenheit]
+      additionalProperties: false
+      properties:
+        fahrenheit:
+          type: string
+          description: >
+            (C x 9/5) + 32 in exact decimal arithmetic (BR-01), rounded to 2 decimal places with ties
+            away from zero (BR-02, D-005). Always exactly 2 decimal places, no thousands separator,
+            never "-0.00" (D-005).
+          pattern: '^-?[0-9]+\.[0-9]{2}$'
+          examples: ["77.00", "32.90", "-459.67", "1800032.00"]
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      required: [code, message, correlationId, timestamp]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum: [TMP-4001, TMP-4002, TMP-5000]
+        message:
+          type: string
+          enum:
+            - Please enter a temperature
+            - Please enter a valid temperature
+            - Unable to convert the temperature. Please try again.
+        field:
+          type: string
+          enum: [celsius]
+          description: Present on TMP-4001 and TMP-4002 only.
+        correlationId:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
