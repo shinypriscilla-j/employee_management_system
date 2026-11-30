@@ -1,0 +1,75 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="celsius-to-fahrenheit-converter" name="Celsius to Fahrenheit Converter">
+    <mxGraphModel dx="900" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="screen" value="Temperature Converter&#xa;Screen: single-column | Max width: 480px | Align: center" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;fontSize=16;verticalAlign=top;spacingTop=15;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="410" height="570" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="heading" value="Celsius to Fahrenheit Converter" style="text;html=1;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="100" width="350" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="form" value="Converter Form" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;dashed=1;verticalAlign=top;spacingTop=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="165" width="330" height="190" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="temperature-label" value="Temperature (°C)" style="text;html=1;align=left;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="285" y="195" width="280" height="25" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="temperature-input" value="Enter temperature..." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;spacingLeft=10;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="285" y="225" width="280" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="convert" value="Convert" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1976d2;fontColor=#ffffff;strokeColor=#125699;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="285" y="290" width="130" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="clear" value="Clear" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e0e0;fontColor=#333333;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="435" y="290" width="130" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="result-area" value="Result area&#xa;Shows fahrenheit or one message" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="260" y="380" width="330" height="210" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="result" value="RESULT: 77.00&#xa;Source: fahrenheit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#4caf50;fontColor=#256029;" vertex="1" parent="1">
+          <mxGeometry x="285" y="425" width="280" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="empty" value="ERROR: Please enter a temperature&#xa;Code: TMP-4001" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#e53935;fontColor=#b71c1c;" vertex="1" parent="1">
+          <mxGeometry x="285" y="465" width="280" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="invalid" value="ERROR: Please enter a valid temperature&#xa;Code: TMP-4002" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#e53935;fontColor=#b71c1c;" vertex="1" parent="1">
+          <mxGeometry x="285" y="505" width="280" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="unavailable" value="ERROR: Unable to convert the temperature. Please try again.&#xa;TMP-5000 / 5xx / network / 5 s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#e53935;fontColor=#b71c1c;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="285" y="545" width="280" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#666666;" edge="1" parent="1" source="temperature-input" target="result-area">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge2" value="action: convert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#1976d2;fontSize=11;" edge="1" parent="1" source="convert" target="result-area">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge3" value="action: clear" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#999999;fontSize=11;" edge="1" parent="1" source="clear" target="temperature-input">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="requirements" value="Requirements&#xa;Temperature field: FR-01, FR-02; AC-01, AC-02, AC-05&#xa;Convert button: FR-01, FR-02, FR-04; AC-01, AC-02, AC-04&#xa;Clear button: FR-03; AC-03&#xa;Focus on load: temperature field&#xa;Result area: one of result or message at a time" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#fbc02d;align=left;spacing=10;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="220" y="650" width="410" height="125" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
