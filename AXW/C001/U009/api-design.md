@@ -221,7 +221,7 @@ sequenceDiagram
     else No answer in 5 s, or network failure (D-004)
         UI-->>User: "Unable to convert the temperature. Please try again." (AC-04)
     end
-    UI->>UI: Enable Convert; focus field on any message
+    UI->>UI: Enable Convert#59; focus field on any message
 ```
 
 ### Service Levels
