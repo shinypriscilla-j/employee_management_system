@@ -204,7 +204,7 @@ sequenceDiagram
     participant UI as Converter screen
     participant API as Temperature conversion service
     User->>UI: Enter temperature, select Convert
-    UI->>UI: Remove earlier result and message; disable Convert
+    UI->>UI: Remove earlier result and message#59; disable Convert
     UI->>API: POST /temperature-conversions { celsius }
     alt Valid (BR-01, BR-02, BR-04, BR-05, BR-07)
         API-->>UI: 200 { fahrenheit: "77.00" }
