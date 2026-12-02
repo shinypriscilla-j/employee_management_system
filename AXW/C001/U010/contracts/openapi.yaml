@@ -1,0 +1,246 @@
+openapi: 3.0.3
+info:
+  title: Odd or Even Check API
+  version: 1.0.0
+  description: >-
+    Checks one entry and returns whether it is an Odd or an Even whole number,
+    or why the entry was refused. Unit AXW-C001-U010. Public, no authentication.
+    Nothing is stored (OUT-01).
+security: []
+paths:
+  /odd-even-checks:
+    post:
+      operationId: checkOddOrEven
+      summary: Check whether an entry is an Odd or Even whole number
+      description: >-
+        FR-04 (serves FR-01 and FR-02 for the Odd or Even Checker screen).
+        Rules: BR-01 to BR-10. Acceptance: AC-01, AC-02, AC-04.
+        Errors: OEC-4000, OEC-4001, OEC-4002, OEC-4003, OEC-5000.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+            examples:
+              wholeNumber:
+                summary: Whole number with plus sign and leading zeros (AC-04)
+                value:
+                  entry: '+007'
+              largeNumber:
+                summary: Beyond standard integer range (AC-01, BR-07)
+                value:
+                  entry: '123456789012345678901234567890'
+              decimal:
+                summary: Decimal entry, refused (AC-04)
+                value:
+                  entry: '4.5'
+      responses:
+        '200':
+          description: The entry is a whole number (AC-01, AC-04).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckResult'
+              examples:
+                odd:
+                  summary: '+007 is Odd'
+                  value:
+                    number: '7'
+                    classification: ODD
+                even:
+                  summary: '-0 is Even'
+                  value:
+                    number: '0'
+                    classification: EVEN
+        '400':
+          description: >-
+            The request or the entry is refused. OEC-4000 request not valid;
+            OEC-4001 empty entry (BR-04, BR-08); OEC-4002 not a number (BR-05, BR-10);
+            OEC-4003 decimal entry (BR-06).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                requestNotValid:
+                  summary: Body is not JSON or entry is not a string
+                  value:
+                    error:
+                      code: OEC-4000
+                      message: The request is not valid
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-02T10:15:30Z'
+                empty:
+                  summary: Empty entry (AC-04/Empty)
+                  value:
+                    error:
+                      code: OEC-4001
+                      message: Please enter a number
+                      field: entry
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-02T10:15:30Z'
+                notANumber:
+                  summary: Not a number (AC-04/Not a number)
+                  value:
+                    error:
+                      code: OEC-4002
+                      message: Please enter a valid number
+                      field: entry
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-02T10:15:30Z'
+                decimal:
+                  summary: Decimal (AC-04/Decimal)
+                  value:
+                    error:
+                      code: OEC-4003
+                      message: Please enter a whole number
+                      field: entry
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-02T10:15:30Z'
+        '500':
+          description: OEC-5000 unexpected failure.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internal:
+                  summary: Unexpected failure
+                  value:
+                    error:
+                      code: OEC-5000
+                      message: Internal server error
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-02T10:15:30Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request. Generated by the service when absent.
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, supplied or generated.
+      required: true
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  schemas:
+    CheckRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - entry
+      properties:
+        entry:
+          type: string
+          nullable: false
+          description: >-
+            The entry exactly as typed, any length (BR-07). Spaces before and after
+            are ignored and a leading plus is accepted (BR-08). Empty or only spaces
+            is refused with OEC-4001; a missing entry is treated the same.
+          example: '+007'
+      example:
+        entry: '+007'
+    CheckResult:
+      type: object
+      additionalProperties: false
+      required:
+        - number
+        - classification
+      properties:
+        number:
+          type: string
+          nullable: false
+          pattern: '^(0|-?[1-9][0-9]*)$'
+          description: The whole number in plain form, any length (BR-07, BR-09).
+          example: '7'
+        classification:
+          type: string
+          nullable: false
+          enum:
+            - EVEN
+            - ODD
+          description: EVEN when the number divides by 2 with no remainder, otherwise ODD (BR-01, BR-02).
+          example: ODD
+      example:
+        number: '7'
+        classification: ODD
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: OEC-4003
+          message: Please enter a whole number
+          field: entry
+          correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+          timestamp: '2026-12-02T10:15:30Z'
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        code:
+          type: string
+          nullable: false
+          enum:
+            - OEC-4000
+            - OEC-4001
+            - OEC-4002
+            - OEC-4003
+            - OEC-5000
+          example: OEC-4003
+        message:
+          type: string
+          nullable: false
+          description: Text for the user, word for word from the acceptance criteria for OEC-4001 to OEC-4003.
+          example: Please enter a whole number
+        field:
+          type: string
+          nullable: false
+          description: Present only for OEC-4001, OEC-4002 and OEC-4003.
+          enum:
+            - entry
+          example: entry
+        correlationId:
+          type: string
+          nullable: false
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp:
+          type: string
+          format: date-time
+          nullable: false
+          example: '2026-12-02T10:15:30Z'
+      example:
+        code: OEC-4003
+        message: Please enter a whole number
+        field: entry
+        correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp: '2026-12-02T10:15:30Z'
