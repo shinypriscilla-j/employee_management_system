@@ -26,7 +26,7 @@ Lets a user type one number and see straight away whether it is Odd or Even, or 
 
 | Item | Details |
 |---|---|
-| **Figma File** | `<Figma file link>` |
+| **Figma File** | `[html-mockup.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U010/contracts/html-mockup.html)` |
 | **Screens** | `<screens link>` |
 | **Prototype** | `<prototype link>` |
 | **Design System / Version** | – |
