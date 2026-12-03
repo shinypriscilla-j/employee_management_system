@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: Odd or Even Number Check API
+  version: 1.0.0
+  description: >-
+    Checks one typed number and returns whether it is Odd or Even, or why the
+    entry was refused. Unit AXW-C001-U011. Public, no authentication (DEC-01).
+    Nothing is stored (OUT-02).
+security: []
+paths:
+  /api/odd-even-checks:
+    post:
+      operationId: checkOddOrEven
+      summary: Check whether a typed number is Odd or Even
+      description: >-
+        FR-01, FR-02. Rules: BR-01 to BR-08, in the order of the Check rules in
+        api-design.md section 3. Acceptance: AC-01, AC-02, AC-03.
+        Errors: OEN-4000, OEN-4001, OEN-4002, OEN-4003, OEN-4004, OEN-5000.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OddEvenCheckRequest'
+            examples:
+              wholeNumber:
+                summary: Positive odd (AC-01)
+                value:
+                  numberToCheck: '7'
+              thousandsSeparator:
+                summary: Thousands separator, cleaned up (AC-02)
+                value:
+                  numberToCheck: '1,000'
+              decimal:
+                summary: Decimal, refused (AC-03)
+                value:
+                  numberToCheck: '4.5'
+      responses:
+        '200':
+          description: The entry is a whole number within the allowed range (AC-01, AC-02).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OddEvenCheckResponse'
+              examples:
+                odd:
+                  summary: 7 is Odd
+                  value:
+                    checkedNumber: 7
+                    oddOrEven: ODD
+                even:
+                  summary: 1,000 is Even
+                  value:
+                    checkedNumber: 1000
+                    oddOrEven: EVEN
+        '400':
+          description: >-
+            The request or the entry is refused. OEN-4000 request not valid;
+            OEN-4001 nothing typed (BR-06); OEN-4002 not a valid number (BR-07, BR-08);
+            OEN-4003 decimal (BR-04); OEN-4004 outside the allowed range (BR-05).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                requestNotValid:
+                  summary: Body is not JSON or numberToCheck is not text
+                  value:
+                    error:
+                      errorCode: OEN-4000
+                      message: The request is not valid
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+                empty:
+                  summary: Nothing typed (AC-03/Empty)
+                  value:
+                    error:
+                      errorCode: OEN-4001
+                      message: Please enter a number
+                      fieldName: numberToCheck
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+                notValid:
+                  summary: Letters (AC-03/Letters only)
+                  value:
+                    error:
+                      errorCode: OEN-4002
+                      message: Please enter a valid number
+                      fieldName: numberToCheck
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+                decimal:
+                  summary: Decimal (AC-03/Decimal)
+                  value:
+                    error:
+                      errorCode: OEN-4003
+                      message: Please enter a whole number
+                      fieldName: numberToCheck
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+                outOfRange:
+                  summary: Above upper limit (AC-03/Above upper limit)
+                  value:
+                    error:
+                      errorCode: OEN-4004
+                      message: Please enter a number between -999999999 and 999999999
+                      fieldName: numberToCheck
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+        '500':
+          description: OEN-5000 unexpected failure. The screen shows the AC-04 message.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internal:
+                  summary: Unexpected failure
+                  value:
+                    error:
+                      errorCode: OEN-5000
+                      message: Internal server error
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-03T10:15:30Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request. Generated by the service when absent.
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, supplied or generated.
+      required: true
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  schemas:
+    OddEvenCheckRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - numberToCheck
+      properties:
+        numberToCheck:
+          type: string
+          nullable: false
+          description: >-
+            The number exactly as the visitor typed it. Nothing typed or only spaces
+            is refused with OEN-4001; a missing value is treated the same (BR-06).
+            Every character except digits, a leading minus and a decimal point is
+            removed before checking; any letter is refused (BR-08).
+          example: '1,000'
+      example:
+        numberToCheck: '1,000'
+    OddEvenCheckResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - checkedNumber
+        - oddOrEven
+      properties:
+        checkedNumber:
+          type: integer
+          format: int32
+          minimum: -999999999
+          maximum: 999999999
+          nullable: false
+          description: The whole number that was checked, after clean-up (BR-05, BR-08).
+          example: 1000
+        oddOrEven:
+          type: string
+          nullable: false
+          enum:
+            - EVEN
+            - ODD
+          description: EVEN when the number divides by 2 with no remainder, otherwise ODD (BR-01, BR-02, BR-03).
+          example: EVEN
+      example:
+        checkedNumber: 1000
+        oddOrEven: EVEN
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      example:
+        error:
+          errorCode: OEN-4003
+          message: Please enter a whole number
+          fieldName: numberToCheck
+          correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+          timestamp: '2026-12-03T10:15:30Z'
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - errorCode
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        errorCode:
+          type: string
+          nullable: false
+          enum:
+            - OEN-4000
+            - OEN-4001
+            - OEN-4002
+            - OEN-4003
+            - OEN-4004
+            - OEN-5000
+          example: OEN-4003
+        message:
+          type: string
+          nullable: false
+          description: Text for the visitor, word for word from the acceptance criteria for OEN-4001 to OEN-4004.
+          example: Please enter a whole number
+        fieldName:
+          type: string
+          nullable: false
+          description: The request field at fault. Present only for OEN-4001 to OEN-4004.
+          enum:
+            - numberToCheck
+          example: numberToCheck
+        correlationId:
+          type: string
+          nullable: false
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp:
+          type: string
+          format: date-time
+          nullable: false
+          example: '2026-12-03T10:15:30Z'
+      example:
+        errorCode: OEN-4003
+        message: Please enter a whole number
+        fieldName: numberToCheck
+        correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp: '2026-12-03T10:15:30Z'
