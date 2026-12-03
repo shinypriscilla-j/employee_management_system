@@ -5,7 +5,7 @@
 | **Project** | `AXW` |
 | **Feature** | `Odd or Even Checker (AXW-C001-U011)` |
 | **Epic / Ticket** | – |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.0.1` |
 | **Status** | `In Review` |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -28,7 +28,7 @@ Lets any visitor type a whole number and see straight away whether it is Odd or 
 |---|---|
 | **Figma File** | `<Figma file link>` |
 | **Screens** | `<screens link>` |
-| **Prototype** | `<prototype link>` |
+| **Prototype** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U011/contracts/screens.html) |
 | **Design System / Version** | – |
 | **API Documentation** | [api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U011/api/api-design.md) |
 
