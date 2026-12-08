@@ -38,6 +38,8 @@
   .error p { margin: 0; }
   button.retry { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
 
+  .loading { margin: 0; padding: 14px 0; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
   .external { padding: 40px; text-align: center; color: var(--muted); background: repeating-linear-gradient(45deg, #fafbfc, #fafbfc 10px, #f1f3f5 10px, #f1f3f5 20px); }
   .external strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
 
@@ -48,8 +50,21 @@
 
 <header class="doc">
   <h1>AXW-C001-U012 – View My Profile · HTML mockup</h1>
-  <p>One screen, <strong>My Profile</strong>, shown in each of its states. Sample data is the Setup data in requirements.md §4 (User 1). Grey frames, state labels and yellow notes are review annotations, not part of the UI.</p>
+  <p>One screen, <strong>My Profile</strong>, shown in each of its five states: Loading, Loaded, Detail not provided, Can't be loaded, Not signed in. Sample data is the Setup data in requirements.md §4 (User 1). Grey frames, state labels and yellow notes are review annotations, not part of the UI.</p>
 </header>
+
+<!-- ============ STATE 0: Loading ============ -->
+<section class="state" id="state-loading">
+  <div class="state-label"><strong>My Profile – Loading</strong> · ui-design.md §5 Loading · entered on opening the page and on "Try again" (AC-06)</div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span></div>
+    <main class="page">
+      <h2>My Profile</h2>
+      <p class="loading" role="status" aria-live="polite">Loading profile…</p>
+    </main>
+  </div>
+  <div class="note">Heading and "Loading profile…" only. No name, email or phone number, and no "Try again" button: it is hidden while a load is in progress, because §4 shows it only with the load-failure message. When the load ends, the page moves to <em>Loaded</em>, <em>Detail not provided</em> or <em>Can't be loaded</em>.</div>
+</section>
 
 <!-- ============ STATE 1: Loaded – all details held ============ -->
 <section class="state" id="state-loaded">
@@ -98,7 +113,7 @@
       </div>
     </main>
   </div>
-  <div class="note">No name, email or phone number is shown. "Try again" reloads the profile: on success the page moves to <em>Loaded</em> and the message is gone (AC-06 / Now available); on failure this state stays (AC-06 / Still unavailable). Same message for both AC-05 cases.</div>
+  <div class="note">No name, email or phone number is shown. "Try again" reloads the profile: the page shows <em>Loading</em>, then on success the page moves to <em>Loaded</em> and the message is gone (AC-06 / Now available); on failure this state stays (AC-06 / Still unavailable). Same message for both AC-05 cases.</div>
 </section>
 
 <!-- ============ STATE 4: Not signed in – sent to login ============ -->
