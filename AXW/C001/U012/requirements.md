@@ -28,13 +28,13 @@
 
 ## 3. Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| FR-01 | The system shall provide the signed-in user's own name, email and phone number. |
-| FR-02 | The system shall refuse a profile request from anyone who isn't signed in. |
-| FR-03 | The system shall show the signed-in user's name, email and phone number on a read-only My Profile page, with "Not provided" for any detail that has no value. |
-| FR-04 | The system shall tell the user when their profile can't be loaded and let them try loading it again. |
-| FR-05 | The system shall send anyone who isn't signed in from the My Profile page to the login page, and return them to My Profile once they have signed in. |
+| ID | Requirement | From |
+|---|---|---|
+| FR-01 | The system shall provide the signed-in user's own name, email and phone number. | IN-01, BR-01, DEC-01, DEC-05 |
+| FR-02 | The system shall refuse a profile request from anyone who isn't signed in. | IN-05, BR-05 |
+| FR-03 | The system shall show the signed-in user's name, email and phone number on a read-only My Profile page, with "Not provided" for any detail that has no value. | IN-02, IN-03, BR-02, BR-03, DEC-02, Q-03 |
+| FR-04 | The system shall tell the user when their profile can't be loaded and let them try loading it again. | IN-04, BR-04, Q-01, Q-02 |
+| FR-05 | The system shall send anyone who isn't signed in from the My Profile page to the login page, and return them to My Profile once they have signed in. | IN-06, BR-05, DEC-03, Q-04 |
 
 ## 4. Acceptance Criteria
 
