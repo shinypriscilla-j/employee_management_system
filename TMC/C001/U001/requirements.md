@@ -5,7 +5,7 @@
 | Unit ID | TMC-C001-U001 |
 | Capability | TMC-C001 – Celsius to Fahrenheit Conversion |
 | Source Intent | TMC-C001-U001/intent.md (SoR artifact) |
-| Status | warning (open clarifications Q-05 to Q-07) |
+| Status | success |
 
 ## 1. Story
 
@@ -13,7 +13,7 @@
 
 ## 2. Scope
 
-**In:** Enter a Celsius temperature and select Convert. The screen sends it to a backend conversion service, which converts it and returns the Fahrenheit result for display. Refuse an empty or invalid temperature with a message, both on the screen and from the conversion service. Clear the input and the result. Tell the user when the conversion can't be done.
+**In:** Enter a Celsius temperature and select Convert. The screen sends it to a backend conversion service, which converts it and returns the Fahrenheit result for display. Refuse an empty, invalid or out-of-range temperature with a message, both on the screen and from the conversion service. Clear the input and the result. Tell the user when the conversion can't be done.
 
 **Out:** Fahrenheit to Celsius or any other unit. Storing temperatures or conversion history (no database).
 
@@ -48,10 +48,15 @@
 | Rounded | 37.77 | 99.99 |
 | More than 2 decimal places | 25.123456 | 77.22 |
 | Leading plus | +25 | 77.00 |
-| Large whole number | 1000 | 1832.00 |
+| Single zero before the point | 0.5 | 32.90 |
+| No digit before the point | .5 | 32.90 |
+| Nothing after the point | 5. | 41.00 |
+| Upper limit | 1000 | 1832.00 |
 | Absolute zero (lower limit) | -273.15 | -459.67 |
 | Empty | (nothing) | "Please enter a temperature" |
 | Below absolute zero | -273.16 | "Please enter a valid temperature" |
+| Above upper limit | 1000.01 | "Please enter a valid temperature" |
+| Leading zero | 025 | "Please enter a valid temperature" |
 | Scientific notation | 1e3 | "Please enter a valid temperature" |
 | Thousands separator | 1,000 | "Please enter a valid temperature" |
 | Surrounding spaces | " 25 " | "Please enter a valid temperature" |
@@ -72,7 +77,7 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 **AC-04 – Conversion unavailable (FR-06)**
 - Given the conversion service is unavailable
 - When the user enters 25 and selects Convert
-- Then "Unable to convert the temperature. Please try again." is shown (wording pending Q-07), no result is shown, and 25 stays in the temperature field
+- Then "Unable to convert the temperature. Please try again." is shown, no result is shown, and 25 stays in the temperature field
 
 **AC-05 – The conversion service refuses invalid input (FR-04)**
 - Given a temperature reaches the conversion service
@@ -85,6 +90,8 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 | Not a number | abc | "Please enter a valid temperature", no result |
 | Scientific notation | 1e3 | "Please enter a valid temperature", no result |
 | Below absolute zero | -273.16 | "Please enter a valid temperature", no result |
+| Above upper limit | 1000.01 | "Please enter a valid temperature", no result |
+| Leading zero | 025 | "Please enter a valid temperature", no result |
 | Valid | 25 | 77.00 |
 | Valid with leading plus | +25 | 77.00 |
 
@@ -99,7 +106,8 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 | BR-05 | The conversion service returns an error message, not a result, for invalid input | AC-05 |
 | BR-06 | The result is rounded to 2 decimal places | AC-01 |
 | BR-07 | Temperatures below absolute zero (-273.15 °C) are invalid | AC-01, AC-05 |
-| BR-08 | Valid input is a plain number with an optional leading + or -. Scientific notation, thousands separators and surrounding spaces are invalid | AC-01, AC-05 |
+| BR-08 | Valid input is a plain number with an optional leading + or -. A missing digit before the point (.5) and nothing after the point (5.) are still valid. A leading zero before other digits (025) is invalid; a single 0 before the point (0, 0.5) is valid. Scientific notation, thousands separators and surrounding spaces are invalid | AC-01, AC-05 |
+| BR-09 | Temperatures above 1,000 °C are invalid | AC-01, AC-05 |
 
 ## Clarifications
 
@@ -109,6 +117,6 @@ A result is shown as the number only, always with 2 decimal places. When a messa
 | Q-02 | Are temperatures below absolute zero valid? | No (intent DEC-02) | BR-07, AC-01, AC-05 | Answered |
 | Q-03 | Which input forms are valid? | Plain numbers with optional + or -; "1e3" invalid (intent DEC-03). Commas and surrounding spaces invalid (intent DEC-04, assumed) | BR-08, AC-01 | Answered |
 | Q-04 | How is the result shown, and what happens to an earlier result when the next attempt fails? | Number only with 2 decimal places; a failed attempt removes the earlier result so a stale value never sits beside an error. Assumed by the BA. | FR-01, AC-01, AC-02 | Assumed |
-| Q-05 | Is there an upper limit on the temperature? | Proposed: 1,000,000 °C, anything above is invalid, so very large input has a defined outcome | FR-03, AC-01, AC-05 | Open |
-| Q-06 | Are 025 (leading zero), .5 (no digit before the point) and 5. (nothing after the point) valid? | Proposed: .5 and 5. valid; 025 invalid | BR-08, AC-01 | Open |
-| Q-07 | What message is shown when the conversion service can't be reached? | Proposed: "Unable to convert the temperature. Please try again." | FR-06, AC-04 | Open |
+| Q-05 | Is there an upper limit on the temperature? | 1,000 °C. Anything above it is invalid; 1000 itself is valid. Answered by Shiny Priscilla J, 2026-12-08 | BR-09, FR-03, AC-01, AC-05 | Answered |
+| Q-06 | Are 025 (leading zero), .5 (no digit before the point) and 5. (nothing after the point) valid? | .5 and 5. are valid; 025 is invalid. Answered by Shiny Priscilla J, 2026-12-08 | BR-08, AC-01, AC-05 | Answered |
+| Q-07 | What message is shown when the conversion service can't be reached? | "Unable to convert the temperature. Please try again." Answered by Shiny Priscilla J, 2026-12-08 | FR-06, AC-04 | Answered |
