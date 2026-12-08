@@ -33,25 +33,24 @@
 
 | ID | Rule | Example |
 | --- | --- | --- |
-| BR-01 | Fahrenheit = (Celsius × 9/5) + 32, calculated by the backend | 25 → 77; 0 → 32; -40 → -40 |
-| BR-02 | Negative and decimal temperatures are accepted | -10.5 → 13.1 |
+| BR-01 | Fahrenheit = (Celsius × 9/5) + 32, calculated by the backend | 25 → 77.00; 0 → 32.00; -40 → -40.00 |
+| BR-02 | Negative and decimal temperatures are accepted | -10.5 → 13.10 |
 | BR-03 | An empty input shows "Please enter a temperature" | "" → "Please enter a temperature" |
 | BR-04 | An input that is not a valid temperature shows "Please enter a valid temperature" | "abc" → "Please enter a valid temperature" |
 | BR-05 | The backend rejects invalid input with an error message rather than a result | non-numeric value → error message |
+| BR-06 | The Fahrenheit result is rounded to 2 decimal places | 37.77 → 99.99 |
+| BR-07 | Temperatures below absolute zero (-273.15 °C) are invalid | -300 → "Please enter a valid temperature"; -273.15 → -459.67 |
+| BR-08 | Valid input is a plain number with an optional leading + or -. Scientific notation, thousands separators and surrounding spaces are invalid | "+25", "1000", "-10.5" → valid; "1e3", "1,000", " 25 ", "abc" → invalid |
 
 ## Dependencies
 
 None.
 
-## Open Questions
-
-| ID | Question | Suggested answer |
-| --- | --- | --- |
-| OQ-01 | How should the Fahrenheit result be rounded? | 2 decimal places |
-| OQ-02 | Are temperatures below absolute zero (-273.15 °C) valid? | No, show "Please enter a valid temperature" |
-| OQ-03 | Which input forms count as valid (leading +, surrounding spaces, thousands separators, scientific notation)? | Plain numbers only (optional leading minus and decimal point) |
-
 ## Decisions
 
 | ID | Question | Decision | By | Date |
 | --- | --- | --- | --- | --- |
+| DEC-01 | How is the Fahrenheit result rounded? | To 2 decimal places | Shiny Priscilla J | 2026-12-08 |
+| DEC-02 | Are temperatures below absolute zero accepted? | No. Anything below -273.15 °C is invalid | Shiny Priscilla J | 2026-12-08 |
+| DEC-03 | Which input forms are valid? | Plain numbers with an optional leading + or - (e.g. "+25", "1000"). Scientific notation ("1e3") is invalid | Shiny Priscilla J | 2026-12-08 |
+| DEC-04 | Are thousands separators ("1,000") and surrounding spaces valid? | No. Assumed from DEC-03, not yet confirmed | Business Analyst | 2026-12-08 |
