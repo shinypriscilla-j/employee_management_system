@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Celsius to Fahrenheit Conversion API
+  version: 1.0.0
+  description: >-
+    Converts one Celsius temperature, as typed, to Fahrenheit using (C × 9/5) + 32,
+    rounded to 2 decimal places, or says why the entry was refused. Unit
+    TMC-C001-U001. Public, no authentication (D-001). Nothing is stored (FR-07).
+security: []
+paths:
+  /api/temperature-conversions:
+    post:
+      operationId: convertCelsiusToFahrenheit
+      summary: Convert a Celsius temperature to Fahrenheit
+      description: >-
+        FR-01, FR-02, FR-04. Rules: BR-01 to BR-09, in the order of the
+        Conversion rules in api-design.md section 3. Acceptance: AC-01, AC-05.
+        Errors: TMC-4000, TMC-4001, TMC-4002, TMC-5000.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemperatureConversionRequest'
+            examples:
+              wholeNumber:
+                summary: Positive whole number (AC-01)
+                value:
+                  celsius: '25'
+              negativeDecimal:
+                summary: Negative decimal (AC-01, BR-02)
+                value:
+                  celsius: '-10.5'
+              leadingPlus:
+                summary: Leading plus (AC-05, BR-08)
+                value:
+                  celsius: '+25'
+              scientific:
+                summary: Scientific notation, refused (AC-05)
+                value:
+                  celsius: '1e3'
+      responses:
+        '200':
+          description: The entry is a plain number from -273.15 to 1000 (AC-01, AC-05).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureConversionResponse'
+              examples:
+                whole:
+                  summary: 25 °C
+                  value:
+                    fahrenheit: '77.00'
+                negativeDecimal:
+                  summary: -10.5 °C
+                  value:
+                    fahrenheit: '13.10'
+                absoluteZero:
+                  summary: -273.15 °C (lower limit)
+                  value:
+                    fahrenheit: '-459.67'
+                upperLimit:
+                  summary: 1000 °C (upper limit)
+                  value:
+                    fahrenheit: '1832.00'
+        '400':
+          description: >-
+            The request or the entry is refused. TMC-4000 request not valid;
+            TMC-4001 empty (BR-03); TMC-4002 not a valid temperature, below
+            -273.15 or above 1000 (BR-04, BR-07, BR-08, BR-09).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                requestNotValid:
+                  summary: Body is not JSON, or celsius is missing or not text
+                  value:
+                    error:
+                      errorCode: TMC-4000
+                      message: The request is not valid
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-08T10:15:30Z'
+                empty:
+                  summary: Empty (AC-05/Empty)
+                  value:
+                    error:
+                      errorCode: TMC-4001
+                      message: Please enter a temperature
+                      fieldName: celsius
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-08T10:15:30Z'
+                notValid:
+                  summary: Not a number (AC-05/Not a number)
+                  value:
+                    error:
+                      errorCode: TMC-4002
+                      message: Please enter a valid temperature
+                      fieldName: celsius
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-08T10:15:30Z'
+                belowAbsoluteZero:
+                  summary: Below absolute zero (AC-05/Below absolute zero)
+                  value:
+                    error:
+                      errorCode: TMC-4002
+                      message: Please enter a valid temperature
+                      fieldName: celsius
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-08T10:15:30Z'
+        '500':
+          description: TMC-5000 unexpected failure. The screen shows the AC-04 message.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internal:
+                  summary: Unexpected failure
+                  value:
+                    error:
+                      errorCode: TMC-5000
+                      message: Internal server error
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-08T10:15:30Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request. Generated by the service when absent.
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  headers:
+    CorrelationId:
+      description: The request's correlation ID, supplied or generated.
+      required: true
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  schemas:
+    TemperatureConversionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - celsius
+      properties:
+        celsius:
+          type: string
+          nullable: false
+          description: >-
+            The Celsius temperature exactly as the user typed it. Empty or only
+            spaces is refused with TMC-4001 (BR-03). It must otherwise match
+            ^[+-]?((0|[1-9][0-9]*)(\.[0-9]*)?|\.[0-9]+)$ and lie from -273.15 to
+            1000, or it is refused with TMC-4002 (BR-04, BR-07, BR-08, BR-09).
+            The pattern is enforced by the service, not by schema validation,
+            so that a refusal returns TMC-4001 or TMC-4002 rather than TMC-4000.
+          example: '-10.5'
+      example:
+        celsius: '-10.5'
+    TemperatureConversionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - fahrenheit
+      properties:
+        fahrenheit:
+          type: string
+          nullable: false
+          pattern: '^-?[0-9]+\.[0-9]{2}$'
+          description: >-
+            (C × 9/5) + 32, rounded half up to 2 decimal places and written with
+            exactly 2 decimal places, from -459.67 to 1832.00 (BR-01, BR-06, D-002).
+          example: '13.10'
+      example:
+        fahrenheit: '13.10'
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      example:
+        error:
+          errorCode: TMC-4002
+          message: Please enter a valid temperature
+          fieldName: celsius
+          correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+          timestamp: '2026-12-08T10:15:30Z'
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - errorCode
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        errorCode:
+          type: string
+          nullable: false
+          enum:
+            - TMC-4000
+            - TMC-4001
+            - TMC-4002
+            - TMC-5000
+          example: TMC-4002
+        message:
+          type: string
+          nullable: false
+          description: Text for the user, word for word from the acceptance criteria for TMC-4001 and TMC-4002.
+          example: Please enter a valid temperature
+        fieldName:
+          type: string
+          nullable: false
+          description: The request field at fault. Present only for TMC-4001 and TMC-4002.
+          enum:
+            - celsius
+          example: celsius
+        correlationId:
+          type: string
+          nullable: false
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp:
+          type: string
+          format: date-time
+          nullable: false
+          example: '2026-12-08T10:15:30Z'
+      example:
+        errorCode: TMC-4002
+        message: Please enter a valid temperature
+        fieldName: celsius
+        correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+        timestamp: '2026-12-08T10:15:30Z'
