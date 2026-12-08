@@ -5,7 +5,7 @@
 | **Project** | `AXW` |
 | **Feature** | `View My Profile (AXW-C001-U012)` |
 | **Epic / Ticket** | – |
-| **Version** | `v1.0.1` |
+| **Version** | `v1.0.2` |
 | **Status** | `In Review` |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -61,7 +61,7 @@ flowchart TD
 | **Purpose** | Show the signed-in user's own name, email and phone number, read-only (FR-03). Say when the profile can't be loaded and let the user try again (FR-04). Send anyone who isn't signed in to login and back (FR-05) |
 | **Entry Points** | Opening `/my-profile`, or returning from the login page (AC-08) |
 | **Primary Action** | None while the details show. "Try again" when the profile can't be loaded |
-| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U012/contracts/screens.html) – My Profile: Loaded (`#state-loaded`), Detail not provided (`#state-not-provided`), Can't be loaded (`#state-error`), Not signed in (`#state-not-signed-in`) |
+| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U012/contracts/screens.html) – My Profile: Loading (`#state-loading`), Loaded (`#state-loaded`), Detail not provided (`#state-not-provided`), Can't be loaded (`#state-error`), Not signed in (`#state-not-signed-in`) |
 | **Linked Requirements** | FR-03, FR-04, FR-05, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08 |
 
 #### Content and Components
@@ -73,7 +73,7 @@ flowchart TD
 | Email | Read-only label and value (text, not an input) | `GET /api/profile` → `emailAddress` | Label "Email". `null` → "Not provided" (BR-03) |
 | Phone number | Read-only label and value (text, not an input) | `GET /api/profile` → `phoneNumber` | Label "Phone number". `null` → "Not provided" (BR-03, AC-03) |
 | Load message | Inline error message | Error `errorCode` `PRF-4040`, `PRF-5000`, `PRF-5030`, no network or no answer within 5 seconds | "Unable to load profile. Please try again." No detail values are shown with it (AC-05, BR-04) |
-| Try again | Primary button | – | Shown only with the load message. Calls `GET /api/profile` again (AC-06) |
+| Try again | Primary button | – | Shown only with the load message. Hidden while a load is in progress (D-010). Calls `GET /api/profile` again (AC-06) |
 
 #### User Actions
 
@@ -93,7 +93,7 @@ flowchart TD
 
 | State | Trigger | What the User Sees | Applies to Screen(s) |
 |---|---|---|---|
-| **Loading** | `GET /api/profile` in progress, on open or after "Try again" | The heading and "Loading profile…". No detail values. "Try again" is hidden or disabled | Screen 1 |
+| **Loading** | `GET /api/profile` in progress, on open or after "Try again" | The heading and "Loading profile…". No detail values. "Try again" is hidden (D-010) | Screen 1 |
 | **Empty** | N/A – a signed-in user with no profile record is treated as a load failure (Q-02) | – | – |
 | **Error** | `PRF-4040`, `PRF-5000` or `PRF-5030` comes back, no network, or no answer within 5 seconds (AC-05, D-008) | "Unable to load profile. Please try again." with "Try again". No detail values. Focus moves to "Try again" | Screen 1 |
 | **Success** | `200` comes back (AC-03, AC-06) | Name, Email and Phone number with the user's values. The load message is gone | Screen 1 |
@@ -105,7 +105,7 @@ flowchart TD
 | Case | Expected Behavior |
 |---|---|
 | Every detail is `null` in a `200` | Name, Email and Phone number all show "Not provided" (BR-03) |
-| "Try again" clicked several times quickly | Only one request at a time, because "Try again" is disabled while a load is in progress |
+| "Try again" clicked several times quickly | Only one request at a time, because "Try again" is hidden while a load is in progress (D-010) |
 | Session ends between opening the page and clicking "Try again" | `PRF-4010` → sent to `/login?returnTo=/my-profile` (AC-07) |
 | A very long name or email | Wraps onto the next line. Never cut off |
 
@@ -151,7 +151,8 @@ None.
 | D-006 | Error codes use the prefix `PRF`: `PRF-4010`, `PRF-4040`, `PRF-5000`, `PRF-5030` | Profile. Kept separate from other units' codes, and permanent once stored | @shinypriscilla-j | 2026-12-07 |
 | D-007 | The page address is `/my-profile` | Reached by its own address (requirements Scope Out: no navigation link) | @shinypriscilla-j | 2026-12-07 |
 | D-008 | The page waits up to 5 seconds for an answer, then shows the AC-05 message | The user must not wait indefinitely. Same as U011 | @shinypriscilla-j | 2026-12-07 |
-| D-009 | The Loading state stays in the design although `contracts/screens.html` doesn't show it | Accepted as a known gap for now | @shinypriscilla-j | 2026-12-08 |
+| D-009 | Superseded 2026-12-08: `contracts/screens.html` now shows the Loading state (`#state-loading`). Was: the Loading state stays in the design although the mock-up doesn't show it | The mock-up was updated, so the gap is closed | @shinypriscilla-j | 2026-12-08 |
+| D-010 | "Try again" is hidden while a load is in progress, and shown only in the Error state | Matches `contracts/screens.html` and §4. One rule instead of three | @shinypriscilla-j | 2026-12-08 |
 
 ### Open Questions
 
