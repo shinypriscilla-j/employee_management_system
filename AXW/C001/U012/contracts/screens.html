@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXW-C001-U012 – View My Profile – Mockup</title>
+<style>
+  :root {
+    --ink: #1f2933; --muted: #616e7c; --line: #d9dee3; --bg: #f4f6f8;
+    --card: #ffffff; --accent: #2457c5; --error-bg: #fdecec; --error-ink: #9b1c1c;
+    --note-bg: #fff8e1; --note-line: #e6c65c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header.doc { padding: 24px 32px 8px; }
+  header.doc h1 { margin: 0 0 4px; font-size: 20px; }
+  header.doc p { margin: 0; color: var(--muted); }
+
+  .state { margin: 24px 32px 40px; }
+  .state-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .state-label strong { color: var(--ink); font-size: 15px; }
+  .state-label code { background: #e8ecf0; padding: 1px 6px; border-radius: 4px; }
+
+  /* Browser frame — mockup chrome only, not part of the UI */
+  .frame { border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; max-width: 720px; }
+  .frame-bar { height: 28px; background: #eceff2; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  .frame-bar span { width: 10px; height: 10px; border-radius: 50%; background: #c9ced4; }
+
+  /* The My Profile page */
+  .page { padding: 32px 40px 40px; }
+  .page h2 { margin: 0 0 24px; font-size: 24px; }
+  dl.details { margin: 0; display: grid; grid-template-columns: 160px 1fr; border-top: 1px solid var(--line); }
+  dl.details dt, dl.details dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  dl.details dt { color: var(--muted); font-weight: 600; }
+  dd.not-provided { color: var(--muted); font-style: italic; }
+
+  .error { background: var(--error-bg); color: var(--error-ink); border: 1px solid #f3c4c4; border-radius: 6px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .error p { margin: 0; }
+  button.retry { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+
+  .external { padding: 40px; text-align: center; color: var(--muted); background: repeating-linear-gradient(45deg, #fafbfc, #fafbfc 10px, #f1f3f5 10px, #f1f3f5 20px); }
+  .external strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+
+  .note { max-width: 720px; margin-top: 10px; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>AXW-C001-U012 – View My Profile · HTML mockup</h1>
+  <p>One screen, <strong>My Profile</strong>, shown in each of its states. Sample data is the Setup data in requirements.md §4 (User 1). Grey frames, state labels and yellow notes are review annotations, not part of the UI.</p>
+</header>
+
+<!-- ============ STATE 1: Loaded – all details held ============ -->
+<section class="state" id="state-loaded">
+  <div class="state-label"><strong>My Profile – Loaded</strong> · <code>AC-01</code> <code>AC-03 / All details held</code> <code>AC-06 / Now available</code> <code>AC-08</code> · BR-01, BR-02</div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span></div>
+    <main class="page">
+      <h2>My Profile</h2>
+      <dl class="details">
+        <dt>Name</dt><dd>User 1</dd>
+        <dt>Email</dt><dd>user1@example.com</dd>
+        <dt>Phone number</dt><dd>555-0101</dd>
+      </dl>
+    </main>
+  </div>
+  <div class="note">Read-only (BR-02, AC-04): details are plain text, not form fields. There is no edit control, no profile photo and no other detail (OUT-01 – OUT-03). Only the signed-in user's own details are shown (BR-01).</div>
+</section>
+
+<!-- ============ STATE 2: Loaded – one detail not held ============ -->
+<section class="state" id="state-not-provided">
+  <div class="state-label"><strong>My Profile – Detail not provided</strong> · <code>AC-03 / One detail not held</code> · BR-03</div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span></div>
+    <main class="page">
+      <h2>My Profile</h2>
+      <dl class="details">
+        <dt>Name</dt><dd>User 1</dd>
+        <dt>Email</dt><dd>user1@example.com</dd>
+        <dt>Phone number</dt><dd class="not-provided">Not provided</dd>
+      </dl>
+    </main>
+  </div>
+  <div class="note">"Not provided" applies to any of the three details that has no value, not only Phone number.</div>
+</section>
+
+<!-- ============ STATE 3: Error – profile can't be loaded ============ -->
+<section class="state" id="state-error">
+  <div class="state-label"><strong>My Profile – Can't be loaded</strong> · <code>AC-05 / Profile unavailable</code> <code>AC-05 / No profile record</code> <code>AC-06 / Still unavailable</code> · BR-04</div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span></div>
+    <main class="page">
+      <h2>My Profile</h2>
+      <div class="error" role="alert">
+        <p>Unable to load profile. Please try again.</p>
+        <button class="retry" type="button">Try again</button>
+      </div>
+    </main>
+  </div>
+  <div class="note">No name, email or phone number is shown. "Try again" reloads the profile: on success the page moves to <em>Loaded</em> and the message is gone (AC-06 / Now available); on failure this state stays (AC-06 / Still unavailable). Same message for both AC-05 cases.</div>
+</section>
+
+<!-- ============ STATE 4: Not signed in – sent to login ============ -->
+<section class="state" id="state-not-signed-in">
+  <div class="state-label"><strong>My Profile – Not signed in</strong> · <code>AC-07</code> <code>AC-08</code> · BR-05</div>
+  <div class="frame">
+    <div class="frame-bar"><span></span><span></span><span></span></div>
+    <div class="external">
+      <strong>Login page</strong>
+      Existing login / authentication feature — not designed in this unit.
+    </div>
+  </div>
+  <div class="note">A visitor who isn't signed in (never signed in, or session ended) and opens My Profile is sent to the login page; no profile details are shown (AC-07). After signing in they return to My Profile in the <em>Loaded</em> state (AC-08).</div>
+</section>
+
+</body>
+</html>
