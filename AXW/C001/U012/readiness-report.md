@@ -1,98 +1,91 @@
 # Readiness – AXW-C001-U012 view-my-profile
 
+**Not ready**: 1 blocker · 1 major · 1 minor
+The HTML mock-up has no Loading state, although ui-design.md §5 defines one.
+
 | | |
 |---|---|
 | **Type** | API + UI |
 | **Date** | 2026-12-08 |
 | **Checked by** | @shinypriscilla-j |
-| **Status** | unchanged (designed) · signal blocking |
-| **Checked** | intent.md (9f5c3a35c70584e3ddc958e6c1e9f7eb7dbca644) · requirements.md (f90e465d7b6e7ccb6763af1b827060d87230eace) · api/api-design.md (a4d3ee7af2b24e76ac8e57e9c7edf9472be92b9f) · contracts/openapi.yaml (c931d0346a5793e058fb9d5c73eba9d24d46ceb3) · ui/ui-design.md (5ad26f36e634afa7044a18991fdab7fb21104e5c) · contracts/screens.html (27173a66058005454b5afbb152be94d5783917fb) |
-| **Models** | completeness: haiku · spec-review: opus |
-| **Notes** | – |
-
-Out of scope: NFRs, service levels and other project- or capability-level quality.
-
-## Verdict
-
-**Not ready** — 1 blocker, 1 major, 2 minors. The HTML mock-up has no Loading state although ui-design.md §5 defines one, and a mismatch with the mock-up is a blocker because engineering builds from it.
-
-## Completeness
-
-| Artifact / item | Status | Detail |
-|---|---|---|
-| intent.md – Type set | Present | API + UI |
-| intent.md – User Story | Present | – |
-| intent.md – ≥1 IN item | Present | IN-01 to IN-06 |
-| requirements.md – Header Status `success` | Present | – |
-| requirements.md – ≥1 FR | Present | FR-01 to FR-05 |
-| requirements.md – ≥1 AC | Present | AC-01 to AC-08 |
-| requirements.md – every Clarification Answered | Present | Q-01 to Q-05 |
-| api-design.md – §2 Endpoint Summary | Present | `GET /api/profile` |
-| api-design.md – §3 Authorization roles and request fields | Present | Any signed-in user (DEC-01). Path, query and body are N/A |
-| api-design.md – §4 Response | Present | `ProfileResponse` |
-| api-design.md – §5 Error Code Reference | Present | PRF-4010, PRF-4040, PRF-5000, PRF-5030 |
-| api-design.md – §6 link to contracts/openapi.yaml | Present | – |
-| api-design.md – §8 Log Points | Present | 6 log points |
-| openapi.yaml – stored, at least one operation | Present | `getMyProfile` |
-| ui-design.md – §2 Screens link | Present | contracts/screens.html |
-| ui-design.md – §3 User Flow | Present | – |
-| ui-design.md – §4 one spec per screen | Present | Screen 1 – My Profile |
-| ui-design.md – §4 Mock-up link | Present | contracts/screens.html |
-| ui-design.md – §5 UI States | Present | – |
-| ui-design.md – §8 API Dependencies | Present | `GET /api/profile` |
-| contracts/screens.html | Present | Stored, 4 states |
-| Other linked contracts/* files | Present | None beyond openapi.yaml and screens.html |
-
-## Traceability
-
-`AC-nn/<Case>` is one row of AC-nn's decision table.
-
-| ID | Requirement | Design element | Result | Finding |
-|---|---|---|---|---|
-| IN-01 | Service returns own name, email, phone | FR-01 by content (no IN-ID written) → API §2 `GET /api/profile` | Covered | 1 |
-| IN-02 | Read-only My Profile page | FR-03 by content (no IN-ID written) → UI §4 Screen 1 | Covered | 1 |
-| IN-03 | "Not provided" for an empty detail | FR-03 by content (no IN-ID written) → UI §4 `null` → "Not provided", UI §5 Partial Data | Covered | 1 |
-| IN-04 | Load-failure message | FR-04 by content (no IN-ID written) → UI §4 Load message, UI §5 Error | Covered | 1 |
-| IN-05 | Service refuses anyone not signed in | FR-02 by content (no IN-ID written) → API §5 PRF-4010 | Covered | 1 |
-| IN-06 | Not signed in → login page | FR-05 by content (no IN-ID written) → UI §5 No Permission, D-002 | Covered | 1 |
-| FR-01 | Provide own name, email, phone | API §2 `GET /api/profile` · API §4 `ProfileResponse` | Covered | – |
-| FR-02 | Refuse if not signed in | API §2 · API §5 PRF-4010 | Covered | – |
-| FR-03 | Read-only page, "Not provided" | UI §4 Screen 1 | Covered | – |
-| FR-04 | Load failure + retry | UI §4 Load message, Try again · UI §5 Error | Covered | – |
-| FR-05 | To login and back | UI §4 actions · UI §5 No Permission · D-002 | Covered | – |
-| AC-01 | Own profile, never User 2's | API §4 200 example · API §3 user from token only (BR-01) | Covered | – |
-| AC-02/Never signed in | Refused | API §5 PRF-4010 | Covered | – |
-| AC-02/Session ended | Refused | API §5 PRF-4010 · UI §4 Session ended | Covered | – |
-| AC-03/All details held | All three values shown | UI §4 Name, Email, Phone number · UI §5 Success · mock-up `#state-loaded` | Covered | 4 |
-| AC-03/One detail not held | "Not provided" | API §4 null example · UI §5 Partial Data · mock-up `#state-not-provided` | Covered | – |
-| AC-04 | Details read-only | UI §4 text, not inputs · mock-up note | Covered | – |
-| AC-05/Profile unavailable | Message + Try again, no details | API §5 PRF-5000, PRF-5030 · UI §5 Error · UI §8 · mock-up `#state-error` | Covered | – |
-| AC-05/No profile record | Message + Try again, no details | API §5 PRF-4040 · UI §5 Error · mock-up `#state-error` | Covered | – |
-| AC-06/Now available | Details show, message gone | UI §4 Try again · UI §5 Success · mock-up `#state-loaded` | Covered | 2 |
-| AC-06/Still unavailable | Message + Try again stay | UI §4 Try again · mock-up `#state-error` | Covered | 2 |
-| AC-07 | Not signed in → login | UI §5 No Permission · UI §8 PRF-4010 · mock-up `#state-not-signed-in` | Covered | – |
-| AC-08 | Back on My Profile after sign-in | D-002 `returnTo=/my-profile` · UI §4 Return after signing in | Covered | – |
-| BR-01 | Own profile only | API §3 user from token only, no path or query parameter | Covered | – |
-| BR-02 | Read-only | UI §4 values are text, not inputs | Covered | – |
-| BR-03 | Empty → "Not provided" | API §4 nullable fields · UI §4 · UI §5 Partial Data | Covered | – |
-| BR-04 | Load-failure message | UI §4 Load message · PRF-5000, PRF-5030 | Covered | – |
-| BR-05 | Signed-in only, others to login | PRF-4010 · UI §4 Session ended · UI §5 No Permission | Covered | – |
-| PRF-4010 | 401 Not signed in | AC-02, BR-05 · openapi.yaml · API §8 #2 · UI §8 | Covered | – |
-| PRF-4040 | 404 No profile record | AC-05/No profile record · openapi.yaml · API §8 #3 · UI §8 | Covered | – |
-| PRF-5000 | 500 Unexpected failure | AC-05/Profile unavailable, BR-04 · openapi.yaml · API §8 #5 · UI §8 | Covered | – |
-| PRF-5030 | 503 Records store fails | AC-05/Profile unavailable, BR-04 · openapi.yaml · API §8 #4 · UI §8 | Covered | – |
+| **Status** | designed, unchanged · signal `blocking` |
+| **Models** | completeness: haiku · spec review: opus |
+| **Documents** | [intent.md](https://github.com/shinypriscilla-j/employee_management_system/blob/9f5c3a35c70584e3ddc958e6c1e9f7eb7dbca644/AXW/C001/U012/intent.md) · [requirements.md](https://github.com/shinypriscilla-j/employee_management_system/blob/f90e465d7b6e7ccb6763af1b827060d87230eace/AXW/C001/U012/requirements.md) · [api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/a4d3ee7af2b24e76ac8e57e9c7edf9472be92b9f/AXW/C001/U012/api/api-design.md) · [openapi.yaml](https://github.com/shinypriscilla-j/employee_management_system/blob/c931d0346a5793e058fb9d5c73eba9d24d46ceb3/AXW/C001/U012/contracts/openapi.yaml) · [ui-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/5ad26f36e634afa7044a18991fdab7fb21104e5c/AXW/C001/U012/ui/ui-design.md) · [screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/27173a66058005454b5afbb152be94d5783917fb/AXW/C001/U012/contracts/screens.html) |
 
 ## Findings
 
-| # | Severity | Type | Finding | Source | Fix by |
+| ID | Severity | Problem | Where | Fix by |
+|---|---|---|---|---|
+| F-01 | blocker | The mock-up has no Loading state, so it doesn't show every UI §5 state; D-009 records the gap but doesn't remove it. | contracts/screens.html · ui-design.md §5 Loading, §9 D-009 | architect-unit-design |
+| F-02 | major | ui-design.md gives three different rules for "Try again" during a load: shown only with the load message (§4), hidden or disabled (§5 Loading), disabled (§5 Edge Cases). | ui-design.md §4, §5 | architect-unit-design |
+| F-03 | minor | No FR cites its IN-ID, so each IN → FR link holds by content only. | requirements.md §2, §3 | ba-unit-requirements |
+
+## Completeness
+
+All required documents are present and filled in.
+
+## Traceability
+
+**Scope → FR**
+
+| IN | Scope item | FR | Result |
+|---|---|---|---|
+| IN-01 | Profile service | FR-01 | ⚠ F-03 |
+| IN-02 | Read-only My Profile page | FR-03 | ⚠ F-03 |
+| IN-03 | "Not provided" | FR-03 | ⚠ F-03 |
+| IN-04 | Load-failure message | FR-04 | ⚠ F-03 |
+| IN-05 | Refuse not signed in | FR-02 | ⚠ F-03 |
+| IN-06 | Redirect to login | FR-05 | ⚠ F-03 |
+
+**Functional requirements**
+
+| FR | API | UI | Result |
+|---|---|---|---|
+| FR-01 | GET /api/profile (§2) · ProfileResponse (§4) | – | ✓ |
+| FR-02 | GET /api/profile (§2) · PRF-4010 (§5) | – | ✓ |
+| FR-03 | – | Screen 1 My Profile (§4) | ✓ |
+| FR-04 | – | Screen 1 My Profile (§4) | ⚠ F-02 |
+| FR-05 | – | Screen 1 My Profile (§4) | ✓ |
+
+**Acceptance criteria** — one row per AC, or per decision-table case
+
+| AC | Case | API | UI | Mock-up | Result |
 |---|---|---|---|---|---|
-| 1 | minor | Missing ID | requirements.md cites no IN-ID, so the IN-01..IN-06 → FR links aren't written. By content they map to FR-01, FR-03, FR-03, FR-04, FR-02 and FR-05 | requirements.md §3, FR-01..FR-05 | ba-unit-requirements |
-| 2 | major | Inconsistency | ui-design.md gives three different rules for "Try again" during a load: §4 "shown only with the load message", §5 Loading "hidden or disabled", §5 Edge Cases "disabled while a load is in progress" | ui-design.md §4 Try again · §5 Loading · §5 Edge Cases | architect-unit-design |
-| 3 | blocker | Inconsistency | contracts/screens.html has no Loading state, while ui-design.md §5 defines one: heading, "Loading profile…", no values, "Try again" hidden or disabled. D-009 records the gap but doesn't remove it | ui-design.md §5 Loading, §9 D-009 · contracts/screens.html | architect-unit-design |
-| 4 | minor | Missing ID | The Email row cites only BR-03. The Name and Phone number rows also cite AC-03 | ui-design.md §4 Screen 1, Email row | architect-unit-design |
+| AC-01 | – | ProfileResponse (§4) | – | Loaded | ✓ |
+| AC-02 | Never signed in | PRF-4010 (§5) | No Permission (§5) | Not signed in | ✓ |
+| AC-02 | Session ended | PRF-4010 (§5) | No Permission (§5) | Not signed in | ✓ |
+| AC-03 | All details held | ProfileResponse (§4) | Success (§5) | Loaded | ✓ |
+| AC-03 | One detail not held | ProfileResponse (§4) | Partial Data (§5) | Detail not provided | ✓ |
+| AC-04 | – | – | Read-only fields (§4) | Loaded | ✓ |
+| AC-05 | Profile unavailable | PRF-5000 · PRF-5030 (§5) | Error (§5) | Can't be loaded | ✓ |
+| AC-05 | No profile record | PRF-4040 (§5) | Error (§5) | Can't be loaded | ✓ |
+| AC-06 | Now available | – | Try again (§4) · Success (§5) | Loaded | ⚠ F-02 |
+| AC-06 | Still unavailable | PRF-4040 · PRF-5000 · PRF-5030 (§5) | Try again (§4) · Error (§5) | Can't be loaded | ⚠ F-02 |
+| AC-07 | – | PRF-4010 (§5) | No Permission (§5) | Not signed in | ✓ |
+| AC-08 | – | PRF-4010 (§5) | Return after signing in (§4) | Not signed in | ✓ |
+
+**Business rules**
+
+| BR | Rule | Enforced by | Result |
+|---|---|---|---|
+| BR-01 | Own profile only | API: no path parameters (§3) | ✓ |
+| BR-02 | Read-only | UI: read-only fields (§4) | ✓ |
+| BR-03 | "Not provided" | API: nullable fields (§4) · UI: null → "Not provided" (§4) | ✓ |
+| BR-04 | Load-failure message | API: PRF-5000 · PRF-5030 (§5) · UI: Error (§5) | ✓ |
+| BR-05 | Signed-in only | API: PRF-4010 (§5) · UI: No Permission (§5) | ✓ |
+
+**Error codes**
+
+| Code | HTTP | Required by | openapi.yaml | Log point | UI handling | Result |
+|---|---|---|---|---|---|---|
+| PRF-4010 | 401 | AC-02, BR-05 | ✓ | #2 | ✓ | ✓ |
+| PRF-4040 | 404 | AC-05 | ✓ | #3 | ✓ | ✓ |
+| PRF-5000 | 500 | AC-05, BR-04 | ✓ | #5 | ✓ | ✓ |
+| PRF-5030 | 503 | AC-05, BR-04 | ✓ | #4 | ✓ | ✓ |
 
 ## Next step
 
-Not ready. Fix these, then re-run ba-unit-readiness:
-- architect-unit-design: findings 2, 3, 4. Finding 3 needs a Loading state added to contracts/screens.html by its owner, or the Loading state brought in line with the mock-up.
-- ba-unit-requirements: finding 1.
+- **architect-unit-design:** F-01, F-02
+- **ba-unit-requirements:** F-03
+
+Then re-run ba-unit-readiness.
