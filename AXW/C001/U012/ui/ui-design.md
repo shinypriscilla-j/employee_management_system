@@ -5,12 +5,12 @@
 | **Project** | `AXW` |
 | **Feature** | `View My Profile (AXW-C001-U012)` |
 | **Epic / Ticket** | – |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.0.1` |
 | **Status** | `In Review` |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
 | **Technical Lead** | – |
-| **Last Updated** | `2026-12-07` |
+| **Last Updated** | `2026-12-08` |
 
 ---
 
@@ -26,7 +26,7 @@ Lets a signed-in user see their own name, email and phone number, read-only, so 
 
 | Item | Details |
 |---|---|
-| **Screens** | `<HTML mock-up in contracts/, e.g. contracts/screens.html>` |
+| **Screens** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U012/contracts/screens.html) |
 | **Design System / Version** | – |
 | **API Documentation** | [api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U012/api/api-design.md) |
 
@@ -61,7 +61,7 @@ flowchart TD
 | **Purpose** | Show the signed-in user's own name, email and phone number, read-only (FR-03). Say when the profile can't be loaded and let the user try again (FR-04). Send anyone who isn't signed in to login and back (FR-05) |
 | **Entry Points** | Opening `/my-profile`, or returning from the login page (AC-08) |
 | **Primary Action** | None while the details show. "Try again" when the profile can't be loaded |
-| **Mock-up** | `<this screen in the HTML mock-up, e.g. contracts/screens.html — My Profile>` |
+| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U012/contracts/screens.html) – My Profile: Loaded (`#state-loaded`), Detail not provided (`#state-not-provided`), Can't be loaded (`#state-error`), Not signed in (`#state-not-signed-in`) |
 | **Linked Requirements** | FR-03, FR-04, FR-05, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08 |
 
 #### Content and Components
@@ -151,6 +151,7 @@ None.
 | D-006 | Error codes use the prefix `PRF`: `PRF-4010`, `PRF-4040`, `PRF-5000`, `PRF-5030` | Profile. Kept separate from other units' codes, and permanent once stored | @shinypriscilla-j | 2026-12-07 |
 | D-007 | The page address is `/my-profile` | Reached by its own address (requirements Scope Out: no navigation link) | @shinypriscilla-j | 2026-12-07 |
 | D-008 | The page waits up to 5 seconds for an answer, then shows the AC-05 message | The user must not wait indefinitely. Same as U011 | @shinypriscilla-j | 2026-12-07 |
+| D-009 | The Loading state stays in the design although `contracts/screens.html` doesn't show it | Accepted as a known gap for now | @shinypriscilla-j | 2026-12-08 |
 
 ### Open Questions
 
