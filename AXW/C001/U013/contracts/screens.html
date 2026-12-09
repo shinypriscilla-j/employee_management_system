@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Task Mockup</title>
+<meta name="claude:search" content="A clickable HTML mockup of a simple to-do list screen. The user types a task title and clicks Add to put it in the list, with validation for an empty title and a 100-character limit. It looks like a clean task app card with a text box, an Add button and a list of tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, product-like, a shipped app screen
+   IDEA: a single task card, like a real to-do app
+   PICTURE: the working Add form and list itself, top of page
+   COLOUR and TYPE: white, blue #0a5cff accent, red for errors; Figtree
+   LAYOUT: one centred card, one column, stacks naturally on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0e1116);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#14181f,#e8ecf2);--mute:light-dark(#5b6472,#9aa4b2);--line:light-dark(#dde3ea,#2a313c);--accent:#0a5cff;--err:light-dark(#c8261e,#ff6b62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:clamp(24px,6vw,64px) 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(20,30,50,.08);overflow:hidden}
+.head{padding:22px 24px 6px}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);margin:0;font-size:15px}
+form{padding:18px 24px 8px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.row{display:flex;gap:10px}
+input{flex:1;font:inherit;font-size:16px;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,92,255,.2)}
+input.bad{border-color:var(--err)}
+button{font:inherit;font-weight:600;height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:focus-visible{outline:3px solid rgba(10,92,255,.4);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;gap:10px;min-height:22px;margin-top:6px;font-size:13px}
+.msg{color:var(--err)}.count{color:var(--mute);margin-left:auto;white-space:nowrap}.count.over{color:var(--err)}
+ul{list-style:none;margin:0;padding:6px 0 8px}
+li{display:flex;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--line)}
+li .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+li .t{flex:1;overflow-wrap:anywhere}
+li .id{color:var(--mute);font-size:13px;white-space:nowrap}
+li.new{animation:in .4s ease}
+@keyframes in{from{background:rgba(10,92,255,.12)}to{background:transparent}}
+.empty{padding:18px 24px;color:var(--mute);border-top:1px solid var(--line)}
+.toast{margin:0 24px 16px;padding:10px 14px;border-radius:10px;background:rgba(0,160,90,.12);color:light-dark(#05703f,#4ad39a);font-size:14px;display:none}
+.note{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
+.api{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px}
+.api b{display:block;margin-bottom:6px}
+pre{margin:0;overflow-x:auto;font-size:13px;color:var(--mute);white-space:pre}
+@media(max-width:600px){.row{flex-direction:column}button{width:100%}}
+</style>
+<main class="wrap">
+  <section class="card" aria-labelledby="ttl">
+    <div class="head">
+      <h1 id="ttl">My Tasks</h1>
+      <p class="sub">Add a task to keep track of what you need to do.</p>
+    </div>
+    <form id="f" novalidate>
+      <label for="title">Task title</label>
+      <div class="row">
+        <input id="title" name="title" type="text" placeholder="e.g. Book dentist appointment" autocomplete="off" aria-describedby="msg count">
+        <button type="submit" id="add">Add</button>
+      </div>
+      <div class="meta">
+        <span class="msg" id="msg" role="alert"></span>
+        <span class="count" id="count">0 / 100</span>
+      </div>
+    </form>
+    <div class="toast" id="toast" role="status">Task added.</div>
+    <ul id="list" aria-label="Task list"></ul>
+  </section>
+  <p class="note">Mockup with sample tasks. Data is not saved.</p>
+
+  <div class="api">
+    <b>API call made on Add</b>
+    <pre id="api">POST /api/tasks
+{ "title": "..." }
+
+→ 201 Created
+{ "id": 4, "title": "..." }</pre>
+  </div>
+</main>
+
+<script>
+{
+const MAX=100;
+const tasks=[{id:1,title:'Prepare sprint demo'},{id:2,title:'Review pull request #42'},{id:3,title:'Update project README'}];
+let nextId=4,lastNew=null;
+const f=document.getElementById('f'),inp=document.getElementById('title'),msg=document.getElementById('msg'),
+cnt=document.getElementById('count'),list=document.getElementById('list'),toast=document.getElementById('toast'),api=document.getElementById('api');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  list.innerHTML=tasks.length?tasks.map(t=>`<li class="${t.id===lastNew?'new':''}"><span class="dot"></span><span class="t">${esc(t.title)}</span><span class="id">#${t.id}</span></li>`).join(''):'<div class="empty">No tasks yet. Add your first one above.</div>';
+}
+function updCount(){
+  const n=inp.value.length;cnt.textContent=n+' / '+MAX;cnt.classList.toggle('over',n>MAX);
+}
+inp.addEventListener('input',()=>{updCount();if(msg.textContent){msg.textContent='';inp.classList.remove('bad');}});
+f.addEventListener('submit',e=>{
+  e.preventDefault();toast.style.display='none';
+  const v=inp.value.trim();
+  if(!v){msg.textContent='Task title is required';inp.classList.add('bad');inp.focus();
+    api.textContent='No API call: blocked by UI validation.';return;}
+  if(v.length>MAX){msg.textContent='Title must be 100 characters or fewer';inp.classList.add('bad');inp.focus();
+    api.textContent='POST /api/tasks\n{ "title": "'+v.slice(0,30)+'..." }\n\n→ 400 Bad Request\n{ "error": "Title must be 100 characters or fewer" }';return;}
+  const t={id:nextId++,title:v};tasks.push(t);lastNew=t.id;render();
+  api.textContent='POST /api/tasks\n'+JSON.stringify({title:v})+'\n\n→ 201 Created\n'+JSON.stringify(t);
+  inp.value='';updCount();toast.style.display='block';inp.focus();
+});
+render();
+}
+</script>
+</body>
+</html>
