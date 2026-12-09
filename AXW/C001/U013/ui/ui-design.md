@@ -5,7 +5,7 @@
 | **Project** | `AXW` |
 | **Feature** | `Add a Task to My To-Do List (AXW-C001-U013)` |
 | **Epic / Ticket** | – |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.0.1` |
 | **Status** | `In Review` |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -26,7 +26,7 @@ Lets a signed-in user add a task to their own to-do list and see all their saved
 
 | Item | Details |
 |---|---|
-| **Screens** | `<contracts/screens.html – not stored yet>` |
+| **Screens** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U013/contracts/screens.html) |
 | **Design System / Version** | – |
 | **API Documentation** | [api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U013/api/api-design.md) |
 
@@ -68,7 +68,7 @@ flowchart TD
 | **Purpose** | Show the signed-in user's saved tasks, newest first (FR-03), let them add a task (FR-01, FR-02), refuse an invalid title with the reason (FR-04), and send anyone who isn't signed in to login (FR-05) |
 | **Entry Points** | Opening `/my-tasks`, or returning from the login page |
 | **Primary Action** | Add a task |
-| **Mock-up** | `<contracts/screens.html – My Tasks: not stored yet>` |
+| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U013/contracts/screens.html) – My Tasks |
 | **Linked Requirements** | FR-01, FR-02, FR-03, FR-04, FR-05, AC-01 to AC-11 |
 
 #### Content and Components
@@ -175,7 +175,7 @@ None.
 | D-010 | Tasks are kept in a new tasks table in the existing user records store, filtered by the owner user id | Answer to the design question | @shinypriscilla-j | 2026-12-09 |
 | D-011 | The page address is `/my-tasks` | Answer to the design question | @shinypriscilla-j | 2026-12-09 |
 | D-012 | `GET /api/tasks` returns every task in one response, with no paging | Answer to the design question. FR-03 says all saved tasks | @shinypriscilla-j | 2026-12-09 |
-| D-013 | The mock-up link stays a placeholder until `contracts/screens.html` is stored | Answer to the design question | @shinypriscilla-j | 2026-12-09 |
+| D-013 | Superseded 2026-12-09: Screens and Mock-up now link `contracts/screens.html`. Was: the mock-up link stays a placeholder until `contracts/screens.html` is stored | The mock-up was stored | @shinypriscilla-j | 2026-12-09 |
 | D-014 | The Task title box and Add show only once the list has loaded or the empty message shows | A task is never added to a list that failed to load or is still loading | @shinypriscilla-j | 2026-12-09 |
 
 ### Open Questions
