@@ -5,7 +5,7 @@
 | **Project** | AXW |
 | **Feature** | Celsius to Fahrenheit Converter (AXW-C001-U015) |
 | **Epic / Ticket** | – |
-| **Version** | v1.0.0 |
+| **Version** | v1.0.1 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -28,7 +28,7 @@ No existing codebase configured.
 
 | Item | Details |
 |---|---|
-| **Screens** | `<HTML mock-up in contracts/, e.g. contracts/screens.html>` |
+| **Screens** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U015/contracts/screens.html) |
 | **Design System / Version** | – |
 | **API Documentation** | [api/api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U015/api/api-design.md) |
 
@@ -66,7 +66,7 @@ flowchart TD
 | **Purpose** | New. Enter a Celsius temperature, convert it to Fahrenheit, or clear it (FR-01–FR-04) |
 | **Entry Points** | Opening the converter page |
 | **Primary Action** | Convert |
-| **Mock-up** | `<this screen in the HTML mock-up, e.g. contracts/screens.html — Temperature Converter>` |
+| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U015/contracts/screens.html) — Temperature Converter, frames 1–6 (Empty, Loading, Success, Error – empty, Error – invalid, Service unavailable) |
 | **Linked Requirements** | FR-01, FR-02, FR-03, FR-04; AC-01, AC-02, AC-04, AC-05 |
 
 #### Content and Components
@@ -163,7 +163,7 @@ None.
 |---|---|---|---|---|
 | D-001 | The screen checks the value with the API's rules before calling; empty or invalid input makes no call | Same message either way (IN-02, AC-02); no needless call | @shinypriscilla-j | 2026-12-09 |
 | D-002 | Unreachable means a network failure, any 5xx, or no answer within 10 seconds | AC-04 needs a point at which the user is told | @shinypriscilla-j | 2026-12-09 |
-| D-003 | The HTML mock-up will be stored later in contracts/; links stay as placeholders until then | No mock-up yet | @shinypriscilla-j | 2026-12-09 |
+| D-003 | The HTML mock-up is stored by the human at contracts/screens.html and linked from §2 and §4 (v1.0.1) | Mock-up provided after v1.0.0 | @shinypriscilla-j | 2026-12-09 |
 
 ### Open Questions
 
