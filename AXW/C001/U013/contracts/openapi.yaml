@@ -1,0 +1,309 @@
+openapi: 3.0.3
+info:
+  title: Tasks API
+  version: 1.0.0
+  description: >-
+    Lets a signed-in user add a task to their own to-do list and get all their
+    saved tasks, newest first. Unit AXW-C001-U013 (add-todo-task).
+servers:
+  - url: /
+    description: Base URL per environment is not set yet.
+security:
+  - bearerAuth: []
+paths:
+  /api/tasks:
+    post:
+      operationId: createTask
+      summary: Add a task to the signed-in user's list
+      description: >-
+        Saves a task with the given title in the signed-in user's list and returns
+        it with its ID. Spaces at the start and end of the title are removed before
+        it is checked and saved. Refuses an empty, all-spaces or over-100-character
+        title, and a caller who isn't signed in.
+        Requirements FR-01, FR-02, FR-04, FR-05.
+      x-requirements: [FR-01, FR-02, FR-04, FR-05]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            examples:
+              validTitle:
+                summary: AC-01 valid title
+                value:
+                  taskTitle: Buy milk
+              spacesAtTheEnds:
+                summary: AC-02 spaces at the ends, saved as "Buy milk"
+                value:
+                  taskTitle: '  Buy milk  '
+              emptyTitle:
+                summary: AC-04 empty title, refused with TSK-4001
+                value:
+                  taskTitle: ''
+      responses:
+        '201':
+          description: Task saved (FR-01, AC-01, AC-03, AC-04 At the limit).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Location:
+              description: Address of the new task, /api/tasks/{taskId}.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                saved:
+                  summary: AC-01 task saved
+                  value:
+                    taskId: 42
+                    taskTitle: Buy milk
+        '400':
+          description: >-
+            Title refused (FR-04). TSK-4001 when missing, null, not a string, empty or
+            all spaces (BR-01). TSK-4002 when over 100 characters after trimming
+            (BR-02, BR-03). Nothing is saved.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                titleRequired:
+                  summary: AC-02 and AC-04 Empty or Only spaces
+                  value:
+                    error:
+                      errorCode: TSK-4001
+                      message: Task title is required
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+                titleTooLong:
+                  summary: AC-02 and AC-04 Over the limit
+                  value:
+                    error:
+                      errorCode: TSK-4002
+                      message: Task title must be 100 characters or fewer
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '401':
+          $ref: '#/components/responses/NotSignedIn'
+        '500':
+          description: Unexpected failure while saving (AC-05). Nothing is saved.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                saveFailed:
+                  summary: AC-05 unexpected failure
+                  value:
+                    error:
+                      errorCode: TSK-5000
+                      message: Your task could not be saved. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '503':
+          description: The tasks store can't be reached or the write fails (AC-05). Nothing is saved.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                storeUnavailable:
+                  summary: AC-05 store unavailable
+                  value:
+                    error:
+                      errorCode: TSK-5030
+                      message: Your task could not be saved. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+    get:
+      operationId: listMyTasks
+      summary: Get the signed-in user's saved tasks, newest first
+      description: >-
+        Returns every task the signed-in user has saved, newest first (highest
+        taskId first), in one response. Never another user's tasks. Refuses a caller
+        who isn't signed in. Requirements FR-03, FR-05.
+      x-requirements: [FR-03, FR-05]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The caller's tasks, newest first (FR-03, BR-06, AC-06, AC-07, AC-09, AC-10).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+              examples:
+                someTasks:
+                  summary: AC-06 newest first
+                  value:
+                    tasks:
+                      - taskId: 42
+                        taskTitle: Buy milk
+                      - taskId: 17
+                        taskTitle: Pay rent
+                noTasks:
+                  summary: AC-07 no tasks yet
+                  value:
+                    tasks: []
+        '401':
+          $ref: '#/components/responses/NotSignedIn'
+        '500':
+          description: Unexpected failure while loading (AC-08).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                loadFailed:
+                  summary: AC-08 unexpected failure
+                  value:
+                    error:
+                      errorCode: TSK-5001
+                      message: Your tasks could not be loaded. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '503':
+          description: The tasks store can't be reached or the read fails (AC-08).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                storeUnavailable:
+                  summary: AC-08 store unavailable
+                  value:
+                    error:
+                      errorCode: TSK-5031
+                      message: Your tasks could not be loaded. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Sign-in token issued by the existing login feature.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request. Created by the service if missing.
+      schema:
+        type: string
+        format: uuid
+  headers:
+    CorrelationId:
+      description: The correlation ID of the request.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    NotSignedIn:
+      description: >-
+        No token, or the token is invalid or expired (FR-05, AC-11). Nothing is
+        saved or returned. The page sends the user to /login?returnTo=/my-tasks.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            notSignedIn:
+              summary: AC-11 not signed in
+              value:
+                error:
+                  errorCode: TSK-4010
+                  message: Not signed in
+                  correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                  timestamp: '2026-12-09T10:15:30Z'
+  schemas:
+    CreateTaskRequest:
+      type: object
+      required: [taskTitle]
+      additionalProperties: false
+      properties:
+        taskTitle:
+          type: string
+          description: >-
+            The title of the task to add. Spaces at the start and end are removed
+            first (BR-02). After that it must be 1 to 100 characters (BR-01, BR-03).
+            Duplicates are allowed (BR-04). No maxLength is set here, because a title
+            of up to 100 characters plus spaces at the ends is accepted.
+          example: Buy milk
+    TaskResponse:
+      type: object
+      required: [taskId, taskTitle]
+      properties:
+        taskId:
+          type: integer
+          format: int64
+          description: The task's own ID, assigned by the store in increasing order.
+          example: 42
+        taskTitle:
+          type: string
+          description: The title as saved, without spaces at the start and end.
+          example: Buy milk
+    TaskListResponse:
+      type: object
+      required: [tasks]
+      properties:
+        tasks:
+          type: array
+          description: >-
+            Every task the signed-in user has saved, newest first (highest taskId
+            first). Empty when the user has none.
+          items:
+            $ref: '#/components/schemas/TaskResponse'
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+    ErrorDetail:
+      type: object
+      required: [errorCode, message, correlationId, timestamp]
+      properties:
+        errorCode:
+          type: string
+          enum: [TSK-4001, TSK-4002, TSK-4010, TSK-5000, TSK-5001, TSK-5030, TSK-5031]
+          description: The error code, as listed in api-design.md section 5.
+        message:
+          type: string
+          description: The message to show the user.
+        correlationId:
+          type: string
+          format: uuid
+          description: The correlation ID of the request.
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error happened, ISO 8601 UTC.
