@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: Celsius to Fahrenheit Conversion API
+  version: 1.0.0
+  description: Converts one Celsius temperature to Fahrenheit (AXW-C001-U015). Public, no authentication, stores nothing.
+paths:
+  /conversions/celsius-to-fahrenheit:
+    post:
+      operationId: convertCelsiusToFahrenheit
+      summary: Convert a Celsius temperature to Fahrenheit
+      description: >-
+        FR-01, FR-02. F = (C x 9/5) + 32 (BR-01) in exact decimal arithmetic, rounded half away from zero to
+        2 places (BR-02), never -0.00. Refuses empty (BR-05) and invalid or below -273.15 (BR-04, BR-06) input.
+        No data is changed, so a repeat returns the same result.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertCelsiusToFahrenheitRequest'
+            examples:
+              valid:
+                summary: Decimal, rounded (AC-01)
+                value: { celsiusTemperature: "37.77" }
+              empty:
+                summary: Empty (AC-03)
+                value: { celsiusTemperature: "" }
+              invalid:
+                summary: Text (AC-03)
+                value: { celsiusTemperature: "25abc" }
+              belowAbsoluteZero:
+                summary: Below absolute zero (AC-03)
+                value: { celsiusTemperature: "-300" }
+      responses:
+        '200':
+          description: Converted (AC-01, AC-03 Valid)
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertCelsiusToFahrenheitResponse'
+              examples:
+                converted:
+                  value: { fahrenheitTemperature: "99.99" }
+        '400':
+          description: >-
+            TMP-4001 empty, null, missing or spaces only (AC-02, AC-03, BR-05). TMP-4002 not a plain number,
+            below -273.15, body not JSON, or celsiusTemperature not text (AC-02, AC-03, BR-04, BR-06).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                empty:
+                  value:
+                    error:
+                      code: TMP-4001
+                      message: Please enter a temperature
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+                invalid:
+                  value:
+                    error:
+                      code: TMP-4002
+                      message: Please enter a valid temperature
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '500':
+          description: TMP-5000 unexpected failure (AC-04)
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unexpected:
+                  value:
+                    error:
+                      code: TMP-5000
+                      message: Unable to convert right now. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request; created by the service when missing.
+      schema:
+        type: string
+      example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+  headers:
+    CorrelationId:
+      description: The request's correlation ID.
+      schema:
+        type: string
+  schemas:
+    ConvertCelsiusToFahrenheitRequest:
+      type: object
+      additionalProperties: false
+      required: [celsiusTemperature]
+      properties:
+        celsiusTemperature:
+          type: string
+          nullable: true
+          description: >-
+            The Celsius temperature as typed. Spaces before and after are ignored; then optional + or -, digits,
+            optional . and digits, at least one digit. No letters, comma or exponent. Not below -273.15; no upper
+            limit. Missing, null, empty or spaces only gives TMP-4001.
+          example: "37.77"
+    ConvertCelsiusToFahrenheitResponse:
+      type: object
+      additionalProperties: false
+      required: [fahrenheitTemperature]
+      properties:
+        fahrenheitTemperature:
+          type: string
+          nullable: false
+          pattern: '^-?\d+\.\d{2}$'
+          description: The Fahrenheit result with exactly 2 decimal places, without the unit.
+          example: "99.99"
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      example:
+        error:
+          code: TMP-4002
+          message: Please enter a valid temperature
+          correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+          timestamp: '2026-12-09T10:15:30Z'
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [code, message, correlationId, timestamp]
+      properties:
+        code:
+          type: string
+          enum: [TMP-4001, TMP-4002, TMP-5000]
+          nullable: false
+          description: Error code.
+        message:
+          type: string
+          nullable: false
+          description: Text to show the user, word for word.
+        correlationId:
+          type: string
+          nullable: false
+          description: The request's correlation ID.
+        timestamp:
+          type: string
+          format: date-time
+          nullable: false
+          description: When the error happened, UTC.
