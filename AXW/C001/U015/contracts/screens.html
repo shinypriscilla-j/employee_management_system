@@ -1,3 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature Converter – Screens (AXW-C001-U015)</title>
+<style>
+  :root {
+    --text: #1a1a1a; --muted: #555; --border: #8a8a8a; --bg: #f4f5f7; --card: #fff;
+    --primary: #0b5cad; --primary-text: #fff; --error: #b00020; --focus: #ffbf47;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+  header.page { padding: 24px 16px 8px; max-width: 1100px; margin: 0 auto; }
+  header.page h1 { margin: 0 0 4px; font-size: 1.4rem; }
+  header.page p { margin: 0; color: var(--muted); }
+  .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; padding: 16px; max-width: 1100px; margin: 0 auto; }
+  .frame-label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .frame-note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+
+  /* Screen 1 – Temperature Converter */
+  .converter { background: var(--card); border: 1px solid #d9dce1; border-radius: 8px; padding: 24px; }
+  .converter h2 { margin: 0 0 16px; font-size: 1.25rem; }
+  .converter label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .converter input[type="text"] {
+    width: 100%; min-height: 44px; padding: 8px 12px; font-size: 1rem;
+    border: 1px solid var(--border); border-radius: 4px; color: var(--text); background: #fff;
+  }
+  .converter input[aria-invalid="true"] { border: 2px solid var(--error); }
+  .converter input:focus-visible, .converter button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .message { margin: 8px 0 0; color: var(--error); font-weight: 600; min-height: 1.4em; }
+  .message::before { content: "⚠ "; }
+  .message:empty::before { content: ""; }
+  .actions { display: flex; gap: 12px; margin-top: 16px; }
+  .actions button { min-height: 44px; min-width: 96px; padding: 8px 20px; font-size: 1rem; border-radius: 4px; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: var(--primary-text); border: 1px solid var(--primary); }
+  .btn-secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .actions button:disabled { opacity: .5; cursor: not-allowed; }
+  .result { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e3e5e8; }
+  .result-label { font-size: .85rem; color: var(--muted); margin: 0 0 4px; }
+  .result-value { font-size: 1.75rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  .loading { font-size: .9rem; color: var(--muted); margin: 8px 0 0; }
+
+  @media (max-width: 599px) {
+    .actions { flex-direction: column; }
+    .actions button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Temperature Converter – Screens</h1>
+  <p>AXW-C001-U015 · Screen 1 – Temperature Converter, one frame per UI state (ui-design.md §4–§5). Static mock-up.</p>
+</header>
+
+<main class="frames">
+
+  <!-- Empty: page opened, or Clear selected (AC-05) -->
+  <section aria-labelledby="f1">
+    <p class="frame-label" id="f1">1 · Empty</p>
+    <form class="converter" onsubmit="return false">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c1">Temperature in Celsius</label>
+      <input type="text" id="c1" inputmode="decimal" autocomplete="off" value="">
+      <p class="message" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Convert</button>
+        <button type="button" class="btn-secondary">Clear</button>
+      </div>
+    </form>
+    <p class="frame-note">Page opened, or after Clear: empty field, no result, no message.</p>
+  </section>
+
+  <!-- Loading: conversion request in progress -->
+  <section aria-labelledby="f2">
+    <p class="frame-label" id="f2">2 · Loading</p>
+    <form class="converter" onsubmit="return false" aria-busy="true">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c2">Temperature in Celsius</label>
+      <input type="text" id="c2" inputmode="decimal" autocomplete="off" value="30">
+      <p class="message" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn-primary" disabled>Convert</button>
+        <button type="button" class="btn-secondary" disabled>Clear</button>
+      </div>
+      <p class="loading" role="status">Converting…</p>
+      <div class="result" aria-live="polite">
+        <p class="result-label">Temperature in Fahrenheit</p>
+        <p class="result-value">77.00 °F</p>
+      </div>
+    </form>
+    <p class="frame-note">Convert and Clear disabled; field and earlier result stay visible.</p>
+  </section>
+
+  <!-- Success (AC-01) -->
+  <section aria-labelledby="f3">
+    <p class="frame-label" id="f3">3 · Success (AC-01)</p>
+    <form class="converter" onsubmit="return false">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c3">Temperature in Celsius</label>
+      <input type="text" id="c3" inputmode="decimal" autocomplete="off" value="37.77">
+      <p class="message" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Convert</button>
+        <button type="button" class="btn-secondary">Clear</button>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="result-label">Temperature in Fahrenheit</p>
+        <p class="result-value">99.99 °F</p>
+      </div>
+    </form>
+    <p class="frame-note">Result replaces any earlier one; any message is removed.</p>
+  </section>
+
+  <!-- Error: empty (AC-02 Empty / Spaces only, TMP-4001) -->
+  <section aria-labelledby="f4">
+    <p class="frame-label" id="f4">4 · Error – empty (AC-02)</p>
+    <form class="converter" onsubmit="return false">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c4">Temperature in Celsius</label>
+      <input type="text" id="c4" inputmode="decimal" autocomplete="off" value="" aria-invalid="true" aria-describedby="m4">
+      <p class="message" id="m4" role="alert">Please enter a temperature</p>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Convert</button>
+        <button type="button" class="btn-secondary">Clear</button>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="result-label">Temperature in Fahrenheit</p>
+        <p class="result-value">77.00 °F</p>
+      </div>
+    </form>
+    <p class="frame-note">Empty or spaces only. Earlier result 77.00 °F stays; focus returns to the field.</p>
+  </section>
+
+  <!-- Error: invalid (AC-02 Text / Comma / Scientific / Below absolute zero, TMP-4002) -->
+  <section aria-labelledby="f5">
+    <p class="frame-label" id="f5">5 · Error – invalid (AC-02)</p>
+    <form class="converter" onsubmit="return false">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c5">Temperature in Celsius</label>
+      <input type="text" id="c5" inputmode="decimal" autocomplete="off" value="25abc" aria-invalid="true" aria-describedby="m5">
+      <p class="message" id="m5" role="alert">Please enter a valid temperature</p>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Convert</button>
+        <button type="button" class="btn-secondary">Clear</button>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="result-label">Temperature in Fahrenheit</p>
+        <p class="result-value">77.00 °F</p>
+      </div>
+    </form>
+    <p class="frame-note">Text, comma (36,6), scientific (1e3) or below -273.15. Value kept as typed; earlier result stays.</p>
+  </section>
+
+  <!-- Offline / Timeout (AC-04, TMP-5000 / 5xx / network / 10 s) -->
+  <section aria-labelledby="f6">
+    <p class="frame-label" id="f6">6 · Service unavailable (AC-04)</p>
+    <form class="converter" onsubmit="return false">
+      <h2>Celsius to Fahrenheit</h2>
+      <label for="c6">Temperature in Celsius</label>
+      <input type="text" id="c6" inputmode="decimal" autocomplete="off" value="30" aria-describedby="m6">
+      <p class="message" id="m6" role="alert">Unable to convert right now. Please try again.</p>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Convert</button>
+        <button type="button" class="btn-secondary">Clear</button>
+      </div>
+      <div class="result" aria-live="polite">
         <p class="result-label">Temperature in Fahrenheit</p>
         <p class="result-value">77.00 °F</p>
       </div>
