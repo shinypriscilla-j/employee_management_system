@@ -17,6 +17,15 @@
 
 **Out:** Editing, deleting, completing or reordering tasks. Due dates. Shared lists. Signing in and user accounts, which the existing sign-in provides.
 
+## 3. Functional Requirements
+
+| ID | Requirement | From |
+|---|---|---|
+| FR-01 | The system shall save a task with the title the signed-in user enters, give it its own ID, and keep it in that user's list. | IN-01, IN-02, BR-02, BR-04, Q-03, Q-04 |
+| FR-02 | The system shall show a newly saved task in the user's list as soon as it is saved. | IN-03, BR-06, Q-01 |
+| FR-03 | The system shall show all of the user's saved tasks, newest first, when the user opens the to-do list screen. | IN-04, DEC-02, BR-06, Q-01, Q-02, Q-04 |
+| FR-04 | The system shall refuse a task whose title is empty, contains only spaces, or is longer than 100 characters, tell the user why, and save nothing. | IN-06, BR-01, BR-02, BR-03, DEC-03, DEC-04 |
+| FR-05 | The system shall let a user see and add tasks only in their own list, and shall refuse anyone who is not signed in. | IN-05, BR-05, DEC-01, Q-05 |
 
 ## 4. Acceptance Criteria
 
