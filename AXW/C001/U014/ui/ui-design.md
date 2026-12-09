@@ -5,7 +5,7 @@
 | **Project** | `AXW` |
 | **Feature** | `Search for Products by Name (AXW-C001-U014)` |
 | **Epic / Ticket** | – |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.0.1` |
 | **Status** | `In Review` |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -26,7 +26,7 @@ Lets any customer, signed in or not, search the product catalogue by product nam
 
 | Item | Details |
 |---|---|
-| **Screens** | `<contracts/screens.html – not stored yet>` |
+| **Screens** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U014/contracts/screens.html) |
 | **Design System / Version** | – |
 | **API Documentation** | [api-design.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U014/api/api-design.md) |
 
@@ -64,7 +64,7 @@ flowchart TD
 | **Purpose** | Let any customer search products by name (FR-01) and see every match from A to Z with image, name and price (FR-02). Say when nothing matches (FR-03), when the search text is too short (FR-04) and when the search can't be completed (FR-05) |
 | **Entry Points** | Opening `/products/search` |
 | **Primary Action** | Search |
-| **Mock-up** | `<contracts/screens.html – Product Search: not stored yet>` |
+| **Mock-up** | [contracts/screens.html](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U014/contracts/screens.html) – Screen 1 – Product Search (the "Mockup controls" panel below it is not part of the screen) |
 | **Linked Requirements** | FR-01, FR-02, FR-03, FR-04, FR-05, AC-01 to AC-07 |
 
 #### Content and Components
@@ -167,6 +167,7 @@ None.
 | D-011 | The catalogue holds an image address (URL) for each product, returned as `imageUrl` | Answer to the design question | @shinypriscilla-j | 2026-12-09 |
 | D-012 | The page address is `/products/search` | Answer to the design question | @shinypriscilla-j | 2026-12-09 |
 | D-013 | The catalogue holds up to a few thousand products, so every match is returned in one response with no paging | Answer to the design question. Keeps DEC-03 | @shinypriscilla-j | 2026-12-09 |
+| D-014 | Screens and Mock-up link `contracts/screens.html`. Its "Mockup controls" panel is for trying states and is not part of the screen | The mock-up was stored on 2026-12-09 | @shinypriscilla-j | 2026-12-09 |
 
 ### Open Questions
 
