@@ -1,0 +1,222 @@
+openapi: 3.0.3
+info:
+  title: Product Search API
+  version: 1.0.0
+  description: >-
+    Finds catalogue products whose name contains the search text, ignoring case,
+    listed by name from A to Z. Open to anyone, with no sign-in.
+    Unit AXW-C001-U014 (product-search).
+servers:
+  - url: /
+    description: Base URL per environment is not set yet.
+paths:
+  /api/products:
+    get:
+      operationId: searchProductsByName
+      summary: Search products by name
+      description: >-
+        Returns every catalogue product whose name contains searchText, ignoring
+        upper and lower case, ordered by name from A to Z (case ignored, digits
+        before letters, then by productId). searchText is trimmed first and must
+        then be at least 2 characters. Every character is matched as typed, and %
+        and _ are not wildcards. No sign-in needed. Requirements FR-01, FR-02,
+        FR-03, FR-04, FR-05.
+      x-requirements: [FR-01, FR-02, FR-03, FR-04, FR-05]
+      security: []
+      parameters:
+        - name: searchText
+          in: query
+          required: true
+          description: >-
+            The text to find in product names. Spaces at the start and end are
+            removed, and then it must be at least 2 characters (BR-01). No maximum
+            length (BR-07). Matched as typed, with case ignored (BR-02, Q-04).
+            URL-encode it, for example 50% is sent as 50%25.
+          schema:
+            type: string
+          examples:
+            twoCharacters:
+              summary: AC-01 contained anywhere, exactly 2 characters
+              value: sh
+            specialCharacters:
+              summary: AC-01 special characters matched as typed
+              value: '50%'
+            tooShort:
+              summary: AC-04 one character, refused with PRD-4001
+              value: a
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: >-
+            The matching products, by name from A to Z. Empty when nothing matches
+            (FR-01, FR-02, FR-03, AC-01, AC-02, AC-03, AC-07).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSearchResponse'
+              examples:
+                matches:
+                  summary: AC-01 search text sh
+                  value:
+                    products:
+                      - productId: P0001
+                        productName: Blue T-shirt
+                        priceInRupees: '499.00'
+                        imageUrl: https://images.example.com/p0001.jpg
+                      - productId: P0004
+                        productName: Brush
+                        priceInRupees: '45.00'
+                        imageUrl: https://images.example.com/p0004.jpg
+                      - productId: P0002
+                        productName: Shirt Hanger
+                        priceInRupees: '1299.50'
+                        imageUrl: https://images.example.com/p0002.jpg
+                      - productId: P0003
+                        productName: Shoe Rack
+                        priceInRupees: '2500.00'
+                        imageUrl: null
+                noMatch:
+                  summary: AC-03 no product matches
+                  value:
+                    products: []
+        '400':
+          description: >-
+            searchText missing, empty, or fewer than 2 characters after trimming
+            (FR-04, BR-01, AC-04). No search is made.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                tooShort:
+                  summary: AC-04 search text too short
+                  value:
+                    error:
+                      errorCode: PRD-4001
+                      message: Enter at least 2 characters
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '500':
+          description: Unexpected failure (FR-05, AC-05).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unexpected:
+                  summary: AC-05 unexpected failure
+                  value:
+                    error:
+                      errorCode: PRD-5000
+                      message: Something went wrong. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+        '503':
+          description: >-
+            The product catalogue database can't be reached or the read fails
+            (FR-05, AC-05).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                catalogueUnavailable:
+                  summary: AC-05 catalogue unavailable
+                  value:
+                    error:
+                      errorCode: PRD-5030
+                      message: Something went wrong. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-09T10:15:30Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces the request. Created by the service if missing.
+      schema:
+        type: string
+        format: uuid
+  headers:
+    CorrelationId:
+      description: The correlation ID of the request.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    ProductSearchResponse:
+      type: object
+      required: [products]
+      properties:
+        products:
+          type: array
+          description: >-
+            Every matching product, by productName from A to Z (case ignored,
+            digits before letters, then by productId). Empty when nothing matches.
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+    ProductSummary:
+      type: object
+      required: [productId, productName, priceInRupees, imageUrl]
+      properties:
+        productId:
+          type: string
+          description: The product's ID in the catalogue.
+          example: P0002
+        productName:
+          type: string
+          description: The product's name, as held.
+          example: Shirt Hanger
+        priceInRupees:
+          type: string
+          pattern: '^[0-9]+\.[0-9]{2}$'
+          description: >-
+            The price in Indian rupees as held, with exactly 2 decimal places. The
+            screen shows it with the rupee sign and Indian digit grouping.
+          example: '1299.50'
+        imageUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: >-
+            The address of the product's image. Null when the product has no image;
+            the screen then shows a placeholder.
+          example: https://images.example.com/p0002.jpg
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+    ErrorDetail:
+      type: object
+      required: [errorCode, message, correlationId, timestamp]
+      properties:
+        errorCode:
+          type: string
+          enum: [PRD-4001, PRD-5000, PRD-5030]
+          description: The error code, as listed in api-design.md section 5.
+        message:
+          type: string
+          description: The message to show the customer.
+        correlationId:
+          type: string
+          format: uuid
+          description: The correlation ID of the request.
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error happened, ISO 8601 UTC.
