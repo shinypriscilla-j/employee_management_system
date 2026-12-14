@@ -5,8 +5,8 @@
 | **Project** | AXW |
 | **Feature** | Age Eligibility Checker (AXW-C001-U017) |
 | **Epic / Ticket** | – |
-| **Target Repo** | – |
-| **Target Branch** | – |
+| **Target Repo** | `arunvijay-vs/voting_check_api` |
+| **Target Branch** | `main` |
 | **Version** | v1.0.0 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
