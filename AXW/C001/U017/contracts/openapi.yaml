@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: Age Eligibility Check API
+  version: 1.0.0
+  description: >
+    Tells a member of the public whether the age they entered is eligible to vote
+    (unit AXW-C001-U017). Stores nothing. No authentication.
+servers:
+  - url: http://localhost:8080/age-eligibility/v1
+    description: Local run (the unit is not deployed)
+paths:
+  /age-eligibility-checks:
+    post:
+      operationId: checkAgeEligibility
+      summary: Check whether an entered age is eligible to vote
+      description: >
+        FR-02, FR-03, FR-04, FR-05. Spaces around enteredAge are ignored (BR-04).
+        A blank, spaces-only, missing or null age, or a missing or malformed body,
+        is refused with AEC-4001 (BR-03). An age that is not a whole number from
+        1 to 120 (leading zeros allowed, no sign, no decimal point) is refused with
+        AEC-4002 (BR-02, BR-04). An age of 18 or above is ELIGIBLE, below 18
+        NOT_ELIGIBLE (BR-01). An unexpected failure returns AEC-5000.
+      security: []
+      parameters:
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          description: Traces one check through the logs; created by the service when missing.
+          schema:
+            type: string
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgeEligibilityCheckRequest'
+            examples:
+              eligible:
+                summary: Lowest eligible age (AC-01)
+                value:
+                  enteredAge: "18"
+              notEligible:
+                summary: Just below eligible age (AC-01)
+                value:
+                  enteredAge: "17"
+              blank:
+                summary: Blank age (AC-03)
+                value:
+                  enteredAge: ""
+              notValid:
+                summary: Above highest valid age (AC-03)
+                value:
+                  enteredAge: "121"
+      responses:
+        '200':
+          description: The age was checked (AC-01).
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgeEligibilityCheckResponse'
+              examples:
+                eligible:
+                  value:
+                    checkedAge: 18
+                    eligibilityStatus: ELIGIBLE
+                    eligibilityMessage: You are eligible to vote.
+                notEligible:
+                  value:
+                    checkedAge: 17
+                    eligibilityStatus: NOT_ELIGIBLE
+                    eligibilityMessage: You are not eligible to vote.
+        '400':
+          description: >
+            The age is blank (AEC-4001) or not valid (AEC-4002). No eligibility
+            outcome is given (AC-03).
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                AEC-4001:
+                  summary: Blank age
+                  value:
+                    error:
+                      code: AEC-4001
+                      message: Please enter your age.
+                      field: enteredAge
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-14T10:15:30Z'
+                AEC-4002:
+                  summary: Not a valid age
+                  value:
+                    error:
+                      code: AEC-4002
+                      message: Please enter a valid age between 1 and 120.
+                      field: enteredAge
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-14T10:15:30Z'
+        '500':
+          description: Unexpected failure; the check could not be done (AC-04).
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                AEC-5000:
+                  value:
+                    error:
+                      code: AEC-5000
+                      message: We couldn't check your eligibility right now. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-14T10:15:30Z'
+components:
+  schemas:
+    AgeEligibilityCheckRequest:
+      type: object
+      required:
+        - enteredAge
+      properties:
+        enteredAge:
+          type: string
+          nullable: true
+          description: >
+            The age exactly as the person typed it. Required: when missing, null,
+            empty or spaces only the request is refused with AEC-4001 (BR-03). After
+            trimming spaces it must be digits only with a value from 1 to 120
+            inclusive, else AEC-4002 (BR-02, BR-04).
+          example: "18"
+    AgeEligibilityCheckResponse:
+      type: object
+      required:
+        - checkedAge
+        - eligibilityStatus
+        - eligibilityMessage
+      properties:
+        checkedAge:
+          type: integer
+          minimum: 1
+          maximum: 120
+          description: The age that was checked, after spaces and leading zeros are removed (BR-04).
+          example: 18
+        eligibilityStatus:
+          type: string
+          enum:
+            - ELIGIBLE
+            - NOT_ELIGIBLE
+          description: ELIGIBLE when checkedAge is 18 or above, NOT_ELIGIBLE when below 18 (BR-01).
+        eligibilityMessage:
+          type: string
+          enum:
+            - You are eligible to vote.
+            - You are not eligible to vote.
+          description: The sentence the screen shows (AC-01).
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+    ErrorDetail:
+      type: object
+      required:
+        - code
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        code:
+          type: string
+          enum:
+            - AEC-4001
+            - AEC-4002
+            - AEC-5000
+        message:
+          type: string
+          description: The text shown to the person, word for word.
+        field:
+          type: string
+          description: The request field at fault. Present for AEC-4001 and AEC-4002 only.
+          example: enteredAge
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
