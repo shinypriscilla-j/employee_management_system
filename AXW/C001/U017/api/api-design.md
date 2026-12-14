@@ -5,8 +5,8 @@
 | **API Name** | Age Eligibility Check API |
 | **Version** | v1.0.0 |
 | **Status** | In Review |
-| **Target Repo** | – |
-| **Target Branch** | – |
+| **Target Repo** | `arunvijay-vs/voting_check_api` |
+| **Target Branch** | `main` |
 | **Owner Team** | – |
 | **Technical Contact** | @shinypriscilla-j |
 | **Last Updated** | 2026-12-14 |
