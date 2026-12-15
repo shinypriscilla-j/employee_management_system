@@ -178,7 +178,7 @@ No id or status is returned: nothing is stored (OUT-01).
 | **Swagger UI / OpenAPI Docs** | – |
 | **OpenAPI Spec (YAML/JSON)** | [contracts/openapi.yaml](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U010/contracts/openapi.yaml) |
 | **Source Repository** | – |
-| **Postman Collection** | – |
+| **Postman Collection** | [AXW-C001-U010 — Odd or Even Number Checker QA](https://go.postman.co/workspace/08f1549d-0985-4f66-8a27-446d7b4153bd/collection/47979559-a7e64847-2a2d-477e-96fc-e36dc619e0c7) |
 | **Developer Portal** | – |
 
 **OpenAPI Version:** `3.0.3`
