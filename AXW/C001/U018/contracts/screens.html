@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voter eligibility checker – Screen prototype (AXW-C001-U018)</title>
+<!--
+  Static HTML prototype for ui-design.md, Screen 1 – Voter eligibility checker page (AXW-C001-U018, v1.0.0).
+  Stored as contracts/screens.html.
+  No JavaScript: each state of the date-of-birth section is drawn as its own frame.
+  The age-entry section (SCR-01, AXW-C001-U017) is unchanged and shown in its Initial state in every frame,
+  because the two sections are independent (FR-06, AC-10).
+  Frames: Initial, Loading, Result – met, Result – not met, Error – empty, Error – not valid,
+  Error – future, Error – could not check.
+-->
+<style>
+  :root {
+    --text: #1f2937;
+    --border: #6b7280;
+    --page-bg: #f3f4f6;
+    --primary: #1d4ed8;
+    --error: #b91c1c;
+    --error-bg: #fef2f2;
+    --ok-text: #065f46;
+    --ok-bg: #ecfdf5;
+    --no-bg: #f3f4f6;
+    --focus: #111827;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px; line-height: 1.5;
+    color: var(--text); background: var(--page-bg);
+  }
+
+  /* ---------- Prototype frame labels (not part of the screen) ---------- */
+  .state { margin: 0 auto 40px; max-width: 480px; }
+  .state-label {
+    font-size: 14px; font-weight: 700; color: #78350f;
+    background: #fffbeb; border: 1px dashed #b45309; border-radius: 4px;
+    padding: 4px 8px; margin: 0 0 8px; display: inline-block;
+  }
+
+  /* ---------- Screen 1 – Voter eligibility checker page ---------- */
+  .page { display: flex; flex-direction: column; gap: 24px; }   /* Age-entry card, then date-of-birth card */
+  .card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 24px 16px; }
+  h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 20px; }
+  h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 20px; }
+  .field { margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"],
+  input[type="date"] {
+    width: 100%; min-height: 44px; padding: 8px 12px;
+    font: inherit; color: var(--text); background: #fff;
+    border: 2px solid var(--border); border-radius: 6px;
+  }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  input:focus, .is-focused { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .field-error { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; color: var(--error); font-weight: 600; }
+  .field-error svg { flex: none; margin-top: 2px; }
+
+  .actions { display: flex; flex-direction: column; gap: 12px; }  /* Mobile: stacked, Check Eligibility first */
+  .btn {
+    min-height: 44px; min-width: 44px; padding: 10px 20px; width: 100%;
+    font: inherit; font-weight: 600; border-radius: 6px; cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; border: 2px solid var(--primary); }
+  .btn-primary[aria-disabled="true"] { background: #6b7280; border-color: #6b7280; cursor: not-allowed; }
+  .btn-secondary { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .message {
+    display: flex; gap: 10px; align-items: center;
+    margin-top: 20px; padding: 14px 16px;
+    border-radius: 6px; border: 2px solid transparent; font-weight: 600;
+  }
+  .message p { margin: 0; }
+  .message svg { flex: none; }
+  .message.failed { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+
+  /* Date-of-birth result: age, status label (icon + text, never colour alone) and message */
+  .result {
+    margin-top: 20px; padding: 14px 16px;
+    border-radius: 6px; border: 2px solid transparent;
+  }
+  .result p { margin: 0; }
+  .result .result-age { font-weight: 600; margin-bottom: 8px; }
+  .result .result-status { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1.125rem; margin-bottom: 4px; }
+  .result .result-status svg { flex: none; }
+  .result.met { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+  .result.not-met { background: var(--no-bg); color: var(--text); border-color: var(--border); }
+
+  /* Tablet and desktop: centred cards up to 480px, one above the other, buttons side by side */
+  @media (min-width: 600px) {
+    body { padding: 48px 24px; }
+    .card { padding: 32px; }
+    .actions { flex-direction: row; }
+    .btn { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== State: Initial ===== -->
+<section class="state" aria-label="State: Initial">
+  <p class="state-label">State: Initial – page opened, Clear pressed, or date changed after a result (AC-08, AC-09)</p>
+  <main class="page">
+    <!-- Age-entry section (SCR-01) – unchanged (FR-06, AC-10) -->
+    <section class="card" aria-labelledby="age-title-initial">
+      <h1 id="age-title-initial">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-initial">Your age</label>
+          <input id="age-initial" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <!-- Date-of-birth section (new) -->
+    <section class="card" aria-labelledby="dob-title-initial">
+      <h2 id="dob-title-initial">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-initial">Your date of birth</label>
+          <input id="dob-initial" type="date" autocomplete="bday" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Loading ===== -->
+<section class="state" aria-label="State: Loading">
+  <p class="state-label">State: Loading – check in progress (up to 10 seconds); field and Clear stay usable</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-loading">
+      <h1 id="age-title-loading">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-loading">Your age</label>
+          <input id="age-loading" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-loading">
+      <h2 id="dob-title-loading">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-loading">Your date of birth</label>
+          <input id="dob-loading" type="date" autocomplete="bday" value="2008-12-15" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" aria-disabled="true">Checking…</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Result – met ===== -->
+<section class="state" aria-label="State: Result – met">
+  <p class="state-label">State: Result – met (AC-01, 200 MET) – 2008-12-15 on 2026-12-15, 18th birthday today</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-met">
+      <h1 id="age-title-met">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-met">Your age</label>
+          <input id="age-met" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-met">
+      <h2 id="dob-title-met">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-met">Your date of birth</label>
+          <input id="dob-met" type="date" autocomplete="bday" value="2008-12-15" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite">
+        <div class="result met">
+          <p class="result-age">Your age: 18</p>
+          <p class="result-status">
+            <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="7 12.5 10.5 16 17 9"/></svg>
+            <span>Requirement met</span>
+          </p>
+          <p>You meet the minimum age requirement of 18 years.</p>
+        </div>
+      </div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Result – not met ===== -->
+<section class="state" aria-label="State: Result – not met">
+  <p class="state-label">State: Result – not met (AC-01, 200 NOT_MET) – 2008-12-16 on 2026-12-15, 18th birthday tomorrow</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-not-met">
+      <h1 id="age-title-not-met">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-not-met">Your age</label>
+          <input id="age-not-met" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-not-met">
+      <h2 id="dob-title-not-met">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-not-met">Your date of birth</label>
+          <input id="dob-not-met" type="date" autocomplete="bday" value="2008-12-16" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite">
+        <div class="result not-met">
+          <p class="result-age">Your age: 17</p>
+          <p class="result-status">
+            <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/></svg>
+            <span>Requirement not met</span>
+          </p>
+          <p>You must be at least 18 years old to meet the minimum age requirement.</p>
+        </div>
+      </div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Error – field (empty) ===== -->
+<section class="state" aria-label="State: Error – field, empty">
+  <p class="state-label">State: Error – field, empty (AC-04 screen rule, or AC-06 API AEC-4003)</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-empty">
+      <h1 id="age-title-empty">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-empty">Your age</label>
+          <input id="age-empty" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-empty">
+      <h2 id="dob-title-empty">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-empty">Your date of birth</label>
+          <input id="dob-empty" class="is-focused" type="date" autocomplete="bday"
+                 aria-invalid="true" aria-describedby="dob-empty-error">
+          <p id="dob-empty-error" class="field-error">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Please enter your date of birth.</span>
+          </p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Error – field (not valid) ===== -->
+<section class="state" aria-label="State: Error – field, not valid">
+  <p class="state-label">State: Error – field, not valid e.g. incomplete, 2007-02-30, 29 Feb in a non-leap year, age above 120 (1905-12-15 shown) (AC-04 screen rule, or AC-06 API AEC-4004)</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-invalid">
+      <h1 id="age-title-invalid">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-invalid">Your age</label>
+          <input id="age-invalid" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-invalid">
+      <h2 id="dob-title-invalid">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-invalid">Your date of birth</label>
+          <input id="dob-invalid" class="is-focused" type="date" autocomplete="bday" value="1905-12-15"
+                 aria-invalid="true" aria-describedby="dob-invalid-error">
+          <p id="dob-invalid-error" class="field-error">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Please enter a valid date of birth.</span>
+          </p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Error – field (future) ===== -->
+<section class="state" aria-label="State: Error – field, future">
+  <p class="state-label">State: Error – field, future e.g. 2026-12-16 on 2026-12-15 (AC-04 screen rule, or AC-06 API AEC-4005)</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-future">
+      <h1 id="age-title-future">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-future">Your age</label>
+          <input id="age-future" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-future">
+      <h2 id="dob-title-future">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-future">Your date of birth</label>
+          <input id="dob-future" class="is-focused" type="date" autocomplete="bday" value="2026-12-16"
+                 aria-invalid="true" aria-describedby="dob-future-error">
+          <p id="dob-future-error" class="field-error">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Date of birth cannot be in the future.</span>
+          </p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+  </main>
+</section>
+
+<!-- ===== State: Error – could not check ===== -->
+<section class="state" aria-label="State: Error – could not check">
+  <p class="state-label">State: Error – could not check: no answer in 10 s, network failure, AEC-4006 or AEC-5000 (AC-07)</p>
+  <main class="page">
+    <section class="card" aria-labelledby="age-title-failed">
+      <h1 id="age-title-failed">Check if you can vote</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="age-failed">Your age</label>
+          <input id="age-failed" type="text" inputmode="numeric" autocomplete="off" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Check</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dob-title-failed">
+      <h2 id="dob-title-failed">Check using your date of birth</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="dob-failed">Your date of birth</label>
+          <input id="dob-failed" type="date" autocomplete="bday" value="2008-12-15" aria-invalid="false">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary is-focused">Check Eligibility</button>
+          <button type="button" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div role="status" aria-live="polite"></div>
+      <div role="alert" aria-live="assertive">
+        <div class="message failed">
+          <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <p>We couldn't check your eligibility right now. Please try again.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</section>
+
+</body>
+</html>
