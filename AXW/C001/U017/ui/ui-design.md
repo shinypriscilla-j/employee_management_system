@@ -5,14 +5,14 @@
 | **Project** | AXW |
 | **Feature** | Age Eligibility Checker (AXW-C001-U017) |
 | **Epic / Ticket** | – |
-| **Target Repo** | `arunvijay-vs/voting_check_api` |
+| **Target Repo** | `arunvijay-vs/voting_check_ui` |
 | **Target Branch** | `main` |
 | **Version** | v1.0.0 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
 | **Technical Lead** | @shinypriscilla-j |
-| **Last Updated** | 2026-12-14 |
+| **Last Updated** | 2026-12-15 |
 
 ---
 
@@ -175,6 +175,7 @@ None.
 | D-004 | Wait up to 10 seconds; no answer, network failure or `AEC-5000` show the could-not-check message | One clear rule for AC-04 | @shinypriscilla-j | 2026-12-14 |
 | D-005 | WCAG 2.2 AA; one plain page, no company design system; mobile, tablet and desktop | Public-facing page with a single task | @shinypriscilla-j | 2026-12-14 |
 | D-006 | Runs locally only, not deployed | Not deployed for now (DD-03) | @shinypriscilla-j | 2026-12-14 |
+| D-007 | The screen is built in its own repo, `arunvijay-vs/voting_check_ui` @ `main`, separate from the API repo `arunvijay-vs/voting_check_api` | Target repo for the UI given by @ArunVijay-VS | @ArunVijay-VS | 2026-12-15 |
 
 ### Open Questions
 
