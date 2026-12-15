@@ -7,9 +7,9 @@
 | **Unit** | AXW-C001-U017 — age-eligibility-checker |
 | **Story** | As a member of the public, I want to enter my age and check whether I am eligible to vote, so that I can easily understand my voting eligibility based on my age (requirements § 1) |
 | **Type** | API + UI — the API side is in api-tasks.md |
-| **Repo** | `arunvijay-vs/voting_check_api` @ `main` · repo and test layout not recorded — Files name the component only |
+| **Repo** | `arunvijay-vs/voting_check_ui` @ `main` · repo and test layout not recorded — Files name the component only |
 | **Depends on units** | None |
-| **Built from** | requirements.md (40582a2) · ui-design.md (v1.0.0, 4d46711) · api-design.md (v1.0.0, 35ba10b, this unit) · contracts/screens.html (f04796f) |
+| **Built from** | requirements.md (40582a2) · ui-design.md (v1.0.0, d0e699c) · api-design.md (v1.0.0, 35ba10b, this unit) · contracts/screens.html (f04796f) |
 | **Status** | Approved |
 | **Approved by** | @shinypriscilla-j, 2026-12-14 |
 
@@ -295,3 +295,4 @@ All requirements built and proved ✓
 | Date | Change | By |
 |---|---|---|
 | 2026-12-14 | v1 — initial tasks; approved, proceeding despite the size warning | @shinypriscilla-j |
+| 2026-12-15 | Repo changed from `arunvijay-vs/voting_check_api` to `arunvijay-vs/voting_check_ui` @ `main`; Built from updated to ui-design.md d0e699c. No task changed | @ArunVijay-VS |
