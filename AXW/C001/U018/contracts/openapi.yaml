@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: Date-of-Birth Eligibility Check API
+  version: 1.0.0
+  description: >
+    Works out a member of the public's age in completed years from their date of birth and
+    their own local date, and says whether they meet the minimum age requirement of 18.
+    Unit AXW-C001-U018. Added to the existing age eligibility service beside the age-entry
+    check (POST /age-eligibility-checks), which is unchanged. Stores nothing. No authentication.
+servers:
+  - url: http://localhost:8080/age-eligibility/v1
+    description: Local run (not deployed)
+paths:
+  /date-of-birth-eligibility-checks:
+    post:
+      operationId: checkDateOfBirthEligibility
+      summary: Check the minimum age requirement from a date of birth
+      description: >
+        FR-02, FR-03. Checks run in this order and the first that fails decides the answer:
+        dateOfBirth empty (AEC-4003), dateOfBirth unreadable or not a real date (AEC-4004),
+        localDate not valid or more than one day from the server's UTC date (AEC-4006),
+        dateOfBirth after localDate (AEC-4005), age above 120 (AEC-4004).
+        A missing body or one that is not valid JSON is treated as an empty date of birth (AEC-4003).
+        Age = year of localDate minus year of dateOfBirth, minus 1 when the month and day of
+        localDate come before the month and day of dateOfBirth (BR-01, BR-05).
+      parameters:
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          description: Traces one check through the logs; created by the service when missing.
+          schema:
+            type: string
+          example: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateOfBirthEligibilityCheckRequest'
+            examples:
+              eighteenToday:
+                summary: 18th birthday today (AC-01)
+                value:
+                  dateOfBirth: '2008-12-15'
+                  localDate: '2026-12-15'
+              futureDate:
+                summary: Date of birth tomorrow (AC-05)
+                value:
+                  dateOfBirth: '2026-12-16'
+                  localDate: '2026-12-15'
+      responses:
+        '200':
+          description: Age worked out and requirement decided (FR-02, AC-01, AC-02, AC-03).
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DateOfBirthEligibilityCheckResponse'
+              examples:
+                met:
+                  summary: Requirement met
+                  value:
+                    calculatedAge: 18
+                    ageRequirementStatus: MET
+                    ageRequirementMessage: You meet the minimum age requirement of 18 years.
+                notMet:
+                  summary: Requirement not met
+                  value:
+                    calculatedAge: 17
+                    ageRequirementStatus: NOT_MET
+                    ageRequirementMessage: You must be at least 18 years old to meet the minimum age requirement.
+        '400':
+          description: >
+            Refused (FR-03, AC-05). AEC-4003 empty date of birth; AEC-4004 unreadable, not a real
+            date or age above 120; AEC-4005 date of birth in the future; AEC-4006 local date
+            missing, not valid or more than one day from the server's UTC date.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                AEC-4003:
+                  value:
+                    error:
+                      code: AEC-4003
+                      message: Please enter your date of birth.
+                      field: dateOfBirth
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-15T05:30:00Z'
+                AEC-4004:
+                  value:
+                    error:
+                      code: AEC-4004
+                      message: Please enter a valid date of birth.
+                      field: dateOfBirth
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-15T05:30:00Z'
+                AEC-4005:
+                  value:
+                    error:
+                      code: AEC-4005
+                      message: Date of birth cannot be in the future.
+                      field: dateOfBirth
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-15T05:30:00Z'
+                AEC-4006:
+                  value:
+                    error:
+                      code: AEC-4006
+                      message: We couldn't check your eligibility right now. Please try again.
+                      field: localDate
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-15T05:30:00Z'
+        '500':
+          description: Unexpected failure inside the service (AEC-5000, AC-07).
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                AEC-5000:
+                  value:
+                    error:
+                      code: AEC-5000
+                      message: We couldn't check your eligibility right now. Please try again.
+                      correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                      timestamp: '2026-12-15T05:30:00Z'
+components:
+  schemas:
+    DateOfBirthEligibilityCheckRequest:
+      type: object
+      required:
+        - dateOfBirth
+        - localDate
+      properties:
+        dateOfBirth:
+          type: string
+          description: >
+            The person's date of birth, YYYY-MM-DD. Sent as text so the service refuses unreadable
+            and not-real dates itself. Empty or spaces only → AEC-4003. Not YYYY-MM-DD, not a real
+            date (29 February only in a leap year) or age above 120 → AEC-4004. After localDate → AEC-4005.
+          example: '2008-12-15'
+        localDate:
+          type: string
+          description: >
+            Today's date where the person is, YYYY-MM-DD, as their device shows it. Must be a real
+            date no more than one day from the server's UTC date, else AEC-4006.
+          example: '2026-12-15'
+    DateOfBirthEligibilityCheckResponse:
+      type: object
+      required:
+        - calculatedAge
+        - ageRequirementStatus
+        - ageRequirementMessage
+      properties:
+        calculatedAge:
+          type: integer
+          minimum: 0
+          maximum: 120
+          description: Age in completed years on localDate.
+        ageRequirementStatus:
+          type: string
+          enum:
+            - MET
+            - NOT_MET
+          description: MET when calculatedAge is 18 or above, NOT_MET when below 18.
+        ageRequirementMessage:
+          type: string
+          enum:
+            - You meet the minimum age requirement of 18 years.
+            - You must be at least 18 years old to meet the minimum age requirement.
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+    ErrorDetail:
+      type: object
+      required:
+        - code
+        - message
+        - correlationId
+        - timestamp
+      properties:
+        code:
+          type: string
+          enum:
+            - AEC-4003
+            - AEC-4004
+            - AEC-4005
+            - AEC-4006
+            - AEC-5000
+        message:
+          type: string
+        field:
+          type: string
+          enum:
+            - dateOfBirth
+            - localDate
+          description: Present for AEC-4003 to AEC-4006, absent for AEC-5000.
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
