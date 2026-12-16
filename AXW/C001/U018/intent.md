@@ -9,7 +9,7 @@
 
 ## User Story
 
-**As a** member of the public, **I want** to enter my date of birth and have my age worked out for me, **so that** I can find out accurately whether I meet the minimum voting age of 18 without having to calculate my age myself.
+**As a** member of the public, **I want** to enter my date of birth and have my age worked out for me, **so that** I can find out accurately whether I meet the minimum voting age of 18 without having to calculate my age myself, while still being able to enter my age directly if I prefer.
 
 ## Scope
 
@@ -24,16 +24,18 @@
 | IN-07 | The screen and the backend both reject a date of birth that gives an age above 120. |
 | IN-08 | When the backend rejects a date of birth, the screen shows the backend's message to the person and shows no eligibility result. |
 | IN-09 | The person can clear the entered date of birth and the shown result and start again. |
-| IN-10 | The existing age-entry eligibility check keeps working unchanged alongside the new date-of-birth check. |
+| IN-10 | The existing age-entry eligibility check stays available on its own screen and keeps working unchanged, so the person can choose either the age-entry screen or the date-of-birth screen, and each one checks age eligibility on its own. |
 
 | ID | Out of Scope |
 | --- | --- |
-| OUT-01 | Removing or changing the existing age-entry eligibility check. |
+| OUT-01 | Removing or changing the existing age-entry eligibility check, including its valid age range of 1 to 120 and its result wording. |
 | OUT-02 | Any eligibility criterion other than age, such as citizenship, residency, voter registration, voter ID or election-specific rules. Complete legal eligibility to vote is not determined. |
 | OUT-03 | Different voting ages by country or region; a single threshold of 18 applies to everyone. |
 | OUT-04 | Storing the date of birth, the age or the result; no database is used. |
 | OUT-05 | Identifying the person, sign-in or accounts. |
 | OUT-06 | Polling station lookup and voting history. |
+| OUT-07 | Calling any external service. |
+| OUT-08 | Combining age entry and date-of-birth entry on one screen. |
 
 ## Business Rules
 
@@ -49,7 +51,7 @@
 | BR-08 | A date of birth of today, or within the last year, is valid: age 0, requirement not met. | Checked on 2026-12-15: a date of birth of 2026-12-15 → age 0, requirement not met. |
 | BR-09 | When the requirement is met, the message is "You meet the minimum age requirement of 18 years." When it is not met, the message is "You must be at least 18 years old to meet the minimum age requirement." | Age 25 → "You meet the minimum age requirement of 18 years." Age 17 → "You must be at least 18 years old to meet the minimum age requirement." |
 | BR-10 | Each kind of invalid date of birth gets its own message: empty → "Please enter your date of birth."; not a real or readable date → "Please enter a valid date of birth."; in the future → "Date of birth cannot be in the future." | Checking with nothing entered → "Please enter your date of birth." 2007-02-30 → "Please enter a valid date of birth." |
-| BR-11 | Results only say whether the minimum age requirement is met; they never say the person is legally eligible to vote or registered to vote. | The result reads "You meet the minimum age requirement of 18 years.", not "You are eligible to vote." |
+| BR-11 | Date-of-birth results only say whether the minimum age requirement is met; they never say the person is legally eligible to vote or registered to vote. | The result reads "You meet the minimum age requirement of 18 years.", not "You are eligible to vote." |
 
 ## Dependencies
 
@@ -70,3 +72,7 @@
 | DEC-07 | Which success message wording is used? | Either is acceptable; "You meet the minimum age requirement of 18 years." is used. | @ArunVijay-VS | 2026-12-15 |
 | DEC-08 | One error message for every invalid input, or one per problem? | One per problem: empty, invalid date, future date. | @ArunVijay-VS | 2026-12-15 |
 | DEC-09 | Does the new check use the endpoint and error shape written in the requirement or the existing application's conventions? | The existing application's API style and error-code conventions; the exact path and codes are set at design. | @ArunVijay-VS | 2026-12-15 |
+| DEC-10 | Are age entry and date-of-birth entry offered on one screen or on two? | Two screens: the date-of-birth screen sits next to the existing age-entry screen, which is left as it is. | @ArunVijay-VS | 2026-12-16 |
+| DEC-11 | Which valid age range applies to manual age entry: any non-negative whole number, or the existing 1 to 120? | The existing 1 to 120. | @ArunVijay-VS | 2026-12-16 |
+| DEC-12 | What result wording does manual age entry use? | Its existing wording, unchanged. | @ArunVijay-VS | 2026-12-16 |
+| DEC-13 | Do date-of-birth results use the manual entry's "eligible to vote" wording or the minimum age requirement wording? | The minimum age requirement wording. | @ArunVijay-VS | 2026-12-16 |
