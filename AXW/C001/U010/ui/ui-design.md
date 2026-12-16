@@ -158,3 +158,12 @@ None.
 ### Open Questions
 
 None.
+
+---
+
+## 10. UI Test Automation
+
+| Resource | Link |
+|---|---|
+| **Playwright Tests** | [qa/ui-tests/](https://github.com/shinypriscilla-j/employee_management_system/tree/main/AXW/C001/U010/qa/ui-tests) |
+| **Latest UI Test Run** | [ui-test-run-20261216-094235.md](https://github.com/shinypriscilla-j/employee_management_system/blob/main/AXW/C001/U010/qa/ui-test-runs/ui-test-run-20261216-094235.md) |
