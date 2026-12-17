@@ -6,10 +6,10 @@
 | **Version** | v1.0.0 |
 | **Status** | In Review |
 | **Target Repo** | `ArunVijay-VS/voting_check_api` |
-| **Target Branch** | `main` |
+| **Target Branch** | `AXW-C001-U018-api` |
 | **Owner Team** | – |
 | **Technical Contact** | @ArunVijay-VS |
-| **Last Updated** | 2026-12-15 |
+| **Last Updated** | 2026-12-17 |
 
 ## Overview
 
@@ -366,6 +366,7 @@ A single OpenAPI specification applies to every environment. Use the base URLs i
 | Version | Date | Author | Change Summary |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-12-15 | @ArunVijay-VS | Initial version |
+| 1.0.0 | 2026-12-17 | @ArunVijay-VS | Target Branch changed from `main` to `AXW-C001-U018-api` to match the unit record; no design change |
 
 ## Approvals
 
