@@ -6,13 +6,13 @@
 | **Feature** | Date-of-Birth Age Eligibility Checker (AXW-C001-U018) |
 | **Epic / Ticket** | – |
 | **Target Repo** | `ArunVijay-VS/voting_check_ui` |
-| **Target Branch** | `main` |
+| **Target Branch** | `AXW-C001-U018-ui` |
 | **Version** | v1.0.0 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
 | **Technical Lead** | @ArunVijay-VS |
-| **Last Updated** | 2026-12-15 |
+| **Last Updated** | 2026-12-17 |
 
 ---
 
@@ -185,7 +185,7 @@ None.
 | D-005 | WCAG 2.2 AA; the same plain page, no company design system; mobile, tablet and desktop | Same as the age-entry section | @ArunVijay-VS | 2026-12-15 |
 | D-006 | A second card, "Check using your date of birth", below the unchanged age-entry card on the same page, with a date picker that also allows typing | The date-of-birth check sits alongside the age check (DEC-01) | @ArunVijay-VS | 2026-12-15 |
 | D-007 | Runs locally only, not deployed | Same as the age-entry check (DD-05) | @ArunVijay-VS | 2026-12-15 |
-| D-008 | The screen is built in `ArunVijay-VS/voting_check_ui` @ `main`; the unit's target repo is the API repo `ArunVijay-VS/voting_check_api` @ `main` | Both repos given by @ArunVijay-VS; the unit holds one repo | @ArunVijay-VS | 2026-12-15 |
+| D-008 | The screen is built in `ArunVijay-VS/voting_check_ui` @ `AXW-C001-U018-ui`; the API it calls in `ArunVijay-VS/voting_check_api` @ `AXW-C001-U018-api`, as recorded on the unit | Both repos and branches recorded on the unit; branches changed from `main` on 2026-12-17 to match the unit | @ArunVijay-VS | 2026-12-17 |
 
 ### Open Questions
 
