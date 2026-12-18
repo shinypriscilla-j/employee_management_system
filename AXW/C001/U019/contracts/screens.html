@@ -468,22 +468,19 @@
     return `${d} ${MONTHS[m - 1]} ${y}`;
   }
 
-  function fillRooms(loading) {
+  function fillRooms(loading, fault) {
     const select = $("roomId");
     select.innerHTML = "";
-    if (loading) {
-      select.add(new Option("Loading rooms…", ""));
-      return;
-    }
-    const placeholder = new Option("Choose a room", "");
-    select.add(placeholder);
+    if (loading) { select.add(new Option("Loading rooms…", "")); return; }
+    select.add(new Option("Choose a room", ""));
+    if (fault) return;
     ROOMS.forEach(r => select.add(new Option(`${r.roomName} (${r.seatCount} seats)`, r.roomId)));
   }
 
   function render(key, moveFocus) {
     const s = STATES[key];
 
-    fillRooms(!!s.roomsLoading);
+    fillRooms(!!s.roomsLoading, !!s.roomsFault);
     FIELDS.forEach(f => {
       const el = $(f);
       el.value = s.values[f] ?? "";
@@ -492,7 +489,7 @@
     });
 
     // Loading / disabled states
-    $("roomId").disabled = !!s.roomsLoading || !!s.booking;
+    $("roomId").disabled = !!s.roomsLoading || !!s.booking || !!s.roomsFault;
     const bookDisabled = !!s.roomsLoading || !!s.roomsFault || !!s.booking;
     $("book").disabled = bookDisabled;
     $("book").textContent = s.booking ? "Booking…" : "Book";
