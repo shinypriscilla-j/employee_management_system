@@ -3,7 +3,7 @@
 | Field | Details |
 | --- | --- |
 | **API Name** | Room Booker API |
-| **Version** | v1.1.0 |
+| **Version** | v1.2.0 |
 | **Status** | In Review |
 | **Target Repo** | `ArunVijay-VS/room_booker_api` |
 | **Target Branch** | `AXW-C001-U019-api` |
@@ -117,8 +117,8 @@ None.
 | --- | --- | --- | --- | --- |
 | `roomId` | string (enum) | Yes | `room-a`, `room-b`, `room-c` (FR-01). Missing or unknown → `RBK-4001` (AC-12). | The room to book |
 | `meetingDate` | string (date, `YYYY-MM-DD`) | Yes | From today up to today + 30 days inclusive, in Asia/Kolkata (BR-07, BR-09). Missing or not a date → `RBK-4001` (AC-12). | The date of the meeting |
-| `startTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 09:00 or later (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing or not a time → `RBK-4001` (AC-12). | When the meeting starts, office local time |
-| `endTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 18:00 or earlier (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing or not a time → `RBK-4001` (AC-12). | When the meeting ends, office local time |
+| `startTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing or not a time → `RBK-4001` (AC-12). | When the meeting starts, office local time |
+| `endTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing or not a time → `RBK-4001` (AC-12). | When the meeting ends, office local time |
 | `bookerName` | string | Yes | Spaces at the start and end are removed first; then 1–50 characters (BR-10, Q-03). Missing counts as empty → `RBK-4221` (AC-12). | Name of the person booking |
 | `attendeeCount` | integer | Yes | 1 up to the room's `seatCount` inclusive (BR-06). Missing or not a whole number → `RBK-4001` (AC-12). | Number of people attending |
 
@@ -253,11 +253,12 @@ Every refusal is returned at once in `errors` (Q-02, Q-07). The booking page sho
 #### How a `POST /bookings` request is checked (FR-03, FR-04)
 
 1. **Readable fields.** If `roomId`, `meetingDate`, `startTime`, `endTime` or `attendeeCount` is missing or unreadable (unknown room, not a date, not `HH:MM`, not a whole number), one `RBK-4001` entry is added for the whole request, with `field` null (Q-07, AC-12).
-2. **Booking rules.** Every rule whose fields are present and readable is checked, and every one broken is added (Q-02, Q-07, AC-06, AC-12):
+2. **Booking rules.** Every rule whose fields are present and readable is checked, and every one broken is added; each code is added at most once per request (Q-02, Q-07, AC-06, AC-12):
    - `RBK-4221`, `RBK-4222` – always; a missing `bookerName` counts as empty.
    - `RBK-4223` – when `attendeeCount` is readable; `RBK-4224` – when `attendeeCount` and `roomId` are readable.
    - `RBK-4225`, `RBK-4226` – when `meetingDate` is readable.
-   - `RBK-4227`, `RBK-4228` – for each of `startTime` and `endTime` that is readable.
+   - `RBK-4227` – when a readable `startTime` or `endTime` has minutes other than `00` or `30`.
+   - `RBK-4228` – when a readable `startTime` or `endTime` is before 09:00 or after 18:00 (BR-02).
    - `RBK-4229`, `RBK-42210` – when both times are readable; when `RBK-4229` applies, `RBK-42210` is not checked.
    - `RBK-42211` – when `meetingDate` and `startTime` are readable; when `RBK-4225` applies, `RBK-42211` is not checked.
 3. **Refusal.** If any entry was added: `400` when `RBK-4001` is among them, otherwise `422`. All entries are returned together.
@@ -278,7 +279,7 @@ Every refusal is returned at once in `errors` (Q-02, Q-07). The booking page sho
 | `422` | `RBK-4225` | That date has passed. | `meetingDate` before today, Asia/Kolkata (BR-07, BR-09, AC-03) | Show the message; keep the values; employee picks another date |
 | `422` | `RBK-4226` | You can book up to 30 days ahead. | `meetingDate` more than 30 days after today (BR-07, AC-03) | Show the message; keep the values; employee picks another date |
 | `422` | `RBK-4227` | The meeting must start and end on the hour or half hour. | `startTime` or `endTime` minutes not `00` or `30` (BR-03, AC-03, AC-06) | Show the message; keep the values; employee corrects the time |
-| `422` | `RBK-4228` | The meeting must be between 9:00 am and 6:00 pm. | `startTime` before 09:00 or `endTime` after 18:00 (BR-02, AC-03) | Show the message; keep the values; employee corrects the time |
+| `422` | `RBK-4228` | The meeting must be between 9:00 am and 6:00 pm. | `startTime` or `endTime` before 09:00 or after 18:00 (BR-02, AC-03) | Show the message; keep the values; employee corrects the time |
 | `422` | `RBK-4229` | The end time must be after the start time. | `endTime` equal to or before `startTime` (BR-04, DEC-04, AC-03) | Show the message; keep the values; employee corrects the time |
 | `422` | `RBK-42210` | A booking can be at most 3 hours. | More than 3 hours between `startTime` and `endTime` (BR-05, AC-03, AC-06) | Show the message; keep the values; employee shortens the meeting |
 | `422` | `RBK-42211` | That time has already started. | `meetingDate` is today and `startTime` is earlier than the current Asia/Kolkata time to the minute (BR-08, BR-09, DEC-02, AC-03, AC-07) | Show the message; keep the values; employee picks a later time |
@@ -471,6 +472,7 @@ N/A – because the unit calls no third-party API.
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-12-18 | `@ArunVijay-VS` | Initial version |
 | 1.1.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fixes: `RBK-4001` returned with every other checkable reason (F-01, AC-12); `RBK-4001` and `RBK-5002` traced to AC-12 / AC-13 (F-03); every validation code named in § 8 (F-07) |
+| 1.2.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix: `startTime` and `endTime` each checked against 09:00–18:00, so `RBK-4228` is also returned when the end is not after the start (BR-02); each code added at most once per request |
 
 ## Approvals
 
