@@ -3,7 +3,7 @@
 | Field | Details |
 | --- | --- |
 | **API Name** | Room Booker API |
-| **Version** | v1.0.0 |
+| **Version** | v1.1.0 |
 | **Status** | In Review |
 | **Target Repo** | `ArunVijay-VS/room_booker_api` |
 | **Target Branch** | `AXW-C001-U019-api` |
@@ -50,7 +50,7 @@ No existing code in ArunVijay-VS/room_booker_api (empty repo)
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/rooms` | New. List the office's meeting rooms with their seat counts, for the employee to choose from (FR-01; AC-01). |
+| `GET` | `/rooms` | New. List the office's meeting rooms with their seat counts, for the employee to choose from (FR-01; AC-01, AC-13). |
 | `POST` | `/bookings` | New. Request a booking of a room for a date, start time and end time, with the booker's name and number of people (FR-02). Checks every rule and refuses with every reason (FR-03), refuses an overlap with an existing booking of the same room, atomically (FR-04), records the booking and returns the confirmation with a booking number (FR-05), or returns the friendly try-again message on a fault (FR-06). |
 
 ---
@@ -115,12 +115,12 @@ None.
 
 | Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
-| `roomId` | string (enum) | Yes | `room-a`, `room-b`, `room-c` (FR-01). Missing or unknown → `RBK-4001`. | The room to book |
-| `meetingDate` | string (date, `YYYY-MM-DD`) | Yes | From today up to today + 30 days inclusive, in Asia/Kolkata (BR-07, BR-09). Missing or not a date → `RBK-4001`. | The date of the meeting |
-| `startTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 09:00 or later (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing or not a time → `RBK-4001`. | When the meeting starts, office local time |
-| `endTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 18:00 or earlier (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing or not a time → `RBK-4001`. | When the meeting ends, office local time |
-| `bookerName` | string | Yes | Spaces at the start and end are removed first; then 1–50 characters (BR-10, Q-03). Missing → `RBK-4001`. | Name of the person booking |
-| `attendeeCount` | integer | Yes | 1 up to the room's `seatCount` inclusive (BR-06). Missing or not a whole number → `RBK-4001`. | Number of people attending |
+| `roomId` | string (enum) | Yes | `room-a`, `room-b`, `room-c` (FR-01). Missing or unknown → `RBK-4001` (AC-12). | The room to book |
+| `meetingDate` | string (date, `YYYY-MM-DD`) | Yes | From today up to today + 30 days inclusive, in Asia/Kolkata (BR-07, BR-09). Missing or not a date → `RBK-4001` (AC-12). | The date of the meeting |
+| `startTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 09:00 or later (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing or not a time → `RBK-4001` (AC-12). | When the meeting starts, office local time |
+| `endTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); 18:00 or earlier (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing or not a time → `RBK-4001` (AC-12). | When the meeting ends, office local time |
+| `bookerName` | string | Yes | Spaces at the start and end are removed first; then 1–50 characters (BR-10, Q-03). Missing counts as empty → `RBK-4221` (AC-12). | Name of the person booking |
+| `attendeeCount` | integer | Yes | 1 up to the room's `seatCount` inclusive (BR-06). Missing or not a whole number → `RBK-4001` (AC-12). | Number of people attending |
 
 The server sets `bookingNumber`. No time zone is sent: dates and times are office local time (Asia/Kolkata, BR-09).
 
@@ -227,7 +227,7 @@ curl -X POST "http://localhost:8000/api/v1/bookings" \
 
 #### Standard Error Response Format – `ErrorResponse`
 
-Every refusal is returned at once in `errors` (Q-02). The booking page shows only each `message`, never the `code` (IN-10).
+Every refusal is returned at once in `errors` (Q-02, Q-07). The booking page shows only each `message`, never the `code` (IN-10).
 
 ```json
 {
@@ -252,21 +252,26 @@ Every refusal is returned at once in `errors` (Q-02). The booking page shows onl
 
 #### How a `POST /bookings` request is checked (FR-03, FR-04)
 
-1. **Readable request.** If any field is missing, of the wrong type, not a date/time, or `roomId` is unknown → `400` with only `RBK-4001`.
-2. **Booking rules.** Otherwise every rule below is checked and every one broken is returned together → `422` (Q-02, AC-06):
-   - `RBK-4229` when `endTime` is not after `startTime`. Then `RBK-42210` is not checked.
-   - `RBK-4225` when the date has passed. Then `RBK-42211` is not checked.
-3. **Overlap.** Only if no rule is broken: under one lock, check for an existing booking of the same room on the same date where existing start < new end and new start < existing end.
+1. **Readable fields.** If `roomId`, `meetingDate`, `startTime`, `endTime` or `attendeeCount` is missing or unreadable (unknown room, not a date, not `HH:MM`, not a whole number), one `RBK-4001` entry is added for the whole request, with `field` null (Q-07, AC-12).
+2. **Booking rules.** Every rule whose fields are present and readable is checked, and every one broken is added (Q-02, Q-07, AC-06, AC-12):
+   - `RBK-4221`, `RBK-4222` – always; a missing `bookerName` counts as empty.
+   - `RBK-4223` – when `attendeeCount` is readable; `RBK-4224` – when `attendeeCount` and `roomId` are readable.
+   - `RBK-4225`, `RBK-4226` – when `meetingDate` is readable.
+   - `RBK-4227`, `RBK-4228` – for each of `startTime` and `endTime` that is readable.
+   - `RBK-4229`, `RBK-42210` – when both times are readable; when `RBK-4229` applies, `RBK-42210` is not checked.
+   - `RBK-42211` – when `meetingDate` and `startTime` are readable; when `RBK-4225` applies, `RBK-42211` is not checked.
+3. **Refusal.** If any entry was added: `400` when `RBK-4001` is among them, otherwise `422`. All entries are returned together.
+4. **Overlap.** Only if nothing was added: under one lock, check for an existing booking of the same room on the same date where existing start < new end and new start < existing end.
    - Found → `409 RBK-4091`.
    - Otherwise the booking number is assigned and the booking is recorded inside the same lock → `201` (BR-01, BR-11, AC-04, AC-05).
-4. **Fault.** Any unexpected failure → `500 RBK-5001` (AC-08).
+5. **Fault.** Any unexpected failure → `500 RBK-5001` (AC-08).
 
 #### Error Code Reference
 
 | HTTP Status | Error Code | Message | Cause | Consumer Action |
 | --- | --- | --- | --- | --- |
-| `400` | `RBK-4001` | Please choose a room, a date, a start time and an end time, and enter the number of people. | A field is missing or unreadable, or the room is unknown (DD-05) | Show the message; keep the values; employee completes the form |
-| `422` | `RBK-4221` | Please enter your name. | Name empty or only spaces (BR-10, AC-03) | Show the message; keep the values; employee enters a name |
+| `400` | `RBK-4001` | Please choose a room, a date, a start time and an end time, and enter the number of people. | Room, date, start time, end time or number of people missing or unreadable, or the room is unknown (Q-07, AC-12) | Show the message with any other reasons; keep the values; employee completes the form |
+| `422` | `RBK-4221` | Please enter your name. | Name missing, empty or only spaces (BR-10, AC-03, AC-12) | Show the message; keep the values; employee enters a name |
 | `422` | `RBK-4222` | The name can be up to 50 characters. | Name longer than 50 characters after trimming (BR-10, AC-03) | Show the message; keep the values; employee shortens the name |
 | `422` | `RBK-4223` | At least 1 person must attend. | `attendeeCount` less than 1 (BR-06, AC-03) | Show the message; keep the values; employee corrects the number |
 | `422` | `RBK-4224` | `<Room name>` holds up to `<seats>` people. – e.g. "Room A holds up to 4 people." | `attendeeCount` more than the room's seats (BR-06, AC-03, AC-06) | Show the message; keep the values; employee picks a bigger room or fewer people |
@@ -279,7 +284,7 @@ Every refusal is returned at once in `errors` (Q-02). The booking page shows onl
 | `422` | `RBK-42211` | That time has already started. | `meetingDate` is today and `startTime` is earlier than the current Asia/Kolkata time to the minute (BR-08, BR-09, DEC-02, AC-03, AC-07) | Show the message; keep the values; employee picks a later time |
 | `409` | `RBK-4091` | The room is already booked for part of that time. | Overlaps an existing booking of the same room, including one recorded a moment earlier by a simultaneous request (BR-01, BR-11, AC-04, AC-05) | Show the message; keep the values; employee picks another time or room |
 | `500` | `RBK-5001` | We couldn't book the room right now, please try again. | Unexpected failure while booking (FR-06, AC-08) | Show the message; keep the values; employee tries again |
-| `500` | `RBK-5002` | We couldn't load the rooms right now, please try again. | Unexpected failure while listing rooms (DD-05) | Show the message; employee reloads the page |
+| `500` | `RBK-5002` | We couldn't load the rooms right now, please try again. | Unexpected failure while listing rooms (FR-01, Q-08, AC-13) | Show the message; Book cannot be pressed; employee reloads the page |
 
 No `401`, `403` or `429`: there is no sign-in and no rate limit. No `502`/`504`: the API calls no other system.
 
@@ -340,7 +345,7 @@ flowchart LR
 | # | Log Point | What to Log | Log Level | Destination |
 | --- | --- | --- | --- | --- |
 | 1 | **Request In** | Correlation ID, method, path, timestamp | INFO | Console (stdout) |
-| 2 | **Request Validation** | `RBK-4001` with the field name, and each booking rule broken (`RBK-4221` to `RBK-42211`) by code and field, with no field values | WARN | Console (stdout) |
+| 2 | **Request Validation** | Each code returned, with its field and no field values: `RBK-4001`, `RBK-4221`, `RBK-4222`, `RBK-4223`, `RBK-4224`, `RBK-4225`, `RBK-4226`, `RBK-4227`, `RBK-4228`, `RBK-4229`, `RBK-42210`, `RBK-42211` | WARN | Console (stdout) |
 | 3 | **Business Logic – Key Steps** | Booking recorded: booking number, room, date, start and end time. Overlap refused: `RBK-4091`, room, date, start and end time | INFO (recorded) / WARN (`RBK-4091`) | Console (stdout) |
 | 4 | **Exception Handling** | `RBK-5001` or `RBK-5002`, exception type, stack trace | ERROR | Console (stdout) |
 | 5 | **Response Out** | Correlation ID, status code, duration | INFO | Console (stdout) |
@@ -400,7 +405,7 @@ N/A – because the unit calls no third-party API.
 
 | Type | Area | Statement | Confirmed By |
 | --- | --- | --- | --- |
-| Constraint | Data | Bookings are held in memory, so a restart empties them, and the API must run as a single process (one worker) so that every request sees the same bookings and the lock in § 5 step 3 holds. | `@ArunVijay-VS`, 2026-12-18 |
+| Constraint | Data | Bookings are held in memory, so a restart empties them, and the API must run as a single process (one worker) so that every request sees the same bookings and the lock in § 5 step 4 holds. | `@ArunVijay-VS`, 2026-12-18 |
 | Constraint | Technology | "Today", "now" and office hours are worked out on the server in Asia/Kolkata; the client's clock is never used (BR-09). | `@ArunVijay-VS`, 2026-12-18 |
 | Assumption | Integration | The booking page runs on a different origin from the API (separate repo), so the API must allow it through CORS. | `@ArunVijay-VS`, 2026-12-18 |
 
@@ -422,7 +427,7 @@ N/A – because the unit calls no third-party API.
 | DD-02 | No database: bookings are kept in memory, with the overlap check and the save done under one lock. | Demo project; a stored booking only has to be simulated | `@ArunVijay-VS` | 2026-12-18 |
 | DD-03 | The booking number is `BK-` followed by a 6-digit running number (`BK-000001`), unique and never reused while the API runs. | Short and readable to quote | `@ArunVijay-VS` | 2026-12-18 |
 | DD-04 | The three rooms and their seats are in a config file in the API repo that IT edits; the booking page loads them with `GET /rooms`. | One source for the room list (IN-11) | `@ArunVijay-VS` | 2026-12-18 |
-| DD-05 | An incomplete or unreadable request returns "Please choose a room, a date, a start time and an end time, and enter the number of people." A room-list failure returns "We couldn't load the rooms right now, please try again." | Two cases the requirements give no message for | `@ArunVijay-VS` | 2026-12-18 |
+| DD-05 | `RBK-4001` is one entry per request, returned together with every rule that can still be checked; `RBK-5002` is the room-list fault. | Messages and behaviour agreed in requirements Q-07 (AC-12) and Q-08 (AC-13) | `@ArunVijay-VS` | 2026-12-18 |
 | DD-06 | The API allows CORS only from the booking page's origin, set in `ALLOWED_ORIGINS` (default `http://localhost:5173`). | The booking page is in a separate repo on another origin | `@ArunVijay-VS` | 2026-12-18 |
 | DD-07 | Every booking rule is checked by the API only. The booking page sends what was typed and shows the API's messages. `OFFICE_CLOCK_OVERRIDE` fixes the server's "now" for local testing. | One place for the rules; every AC-03 row can be tested on screen and through the API | `@ArunVijay-VS` | 2026-12-18 |
 | DD-08 | Not deployed; runs only locally. | Demo project | `@ArunVijay-VS` | 2026-12-18 |
@@ -465,6 +470,7 @@ N/A – because the unit calls no third-party API.
 | Version | Date | Author | Change Summary |
 | --- | --- | --- | --- |
 | 1.0.0 | 2026-12-18 | `@ArunVijay-VS` | Initial version |
+| 1.1.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fixes: `RBK-4001` returned with every other checkable reason (F-01, AC-12); `RBK-4001` and `RBK-5002` traced to AC-12 / AC-13 (F-03); every validation code named in § 8 (F-07) |
 
 ## Approvals
 
