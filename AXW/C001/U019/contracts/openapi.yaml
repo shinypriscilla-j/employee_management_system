@@ -1,0 +1,315 @@
+openapi: 3.0.3
+info:
+  title: Room Booker API
+  version: 1.0.0
+  description: >
+    Book one of the office's three meeting rooms without signing in (unit AXW-C001-U019).
+    Dates and times are office local time, Asia/Kolkata. Every booking rule broken is
+    returned together in one ErrorResponse; messages are plain English for the employee.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local run (not deployed)
+tags:
+  - name: Rooms
+  - name: Bookings
+paths:
+  /rooms:
+    get:
+      tags: [Rooms]
+      operationId: listRooms
+      summary: List the meeting rooms with their seat counts
+      description: "FR-01 (AC-01). Rooms come from the API's room config."
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Every meeting room, in the order Room A, Room B, Room C
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomListResponse'
+              examples:
+                rooms:
+                  value:
+                    rooms:
+                      - { roomId: room-a, roomName: Room A, seatCount: 4 }
+                      - { roomId: room-b, roomName: Room B, seatCount: 8 }
+                      - { roomId: room-c, roomName: Room C, seatCount: 12 }
+        '500':
+          description: "RBK-5002 – the rooms could not be loaded"
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                RBK-5002:
+                  value:
+                    errors:
+                      - { code: RBK-5002, message: "We couldn't load the rooms right now, please try again.", field: null }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+  /bookings:
+    post:
+      tags: [Bookings]
+      operationId: createBooking
+      summary: Book a meeting room
+      description: >
+        FR-02, FR-03, FR-04, FR-05, FR-06. Checks: (1) a readable request, else 400 RBK-4001 alone;
+        (2) every booking rule, all broken rules returned together as 422 (RBK-4229 stops RBK-42210;
+        RBK-4225 stops RBK-42211); (3) only when no rule is broken, under one lock, an overlap
+        with an existing booking of the same room (existing start < new end and new start < existing end)
+        returns 409 RBK-4091, otherwise the booking is recorded and 201 is returned; (4) any unexpected
+        failure returns 500 RBK-5001.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+            examples:
+              valid:
+                summary: Passes AC-02
+                value:
+                  roomId: room-c
+                  meetingDate: '2026-12-18'
+                  startTime: '10:00'
+                  endTime: '11:00'
+                  bookerName: Employee 1
+                  attendeeCount: 6
+              severalProblems:
+                summary: AC-06 – three rules broken
+                value:
+                  roomId: room-a
+                  meetingDate: '2026-12-18'
+                  startTime: '10:15'
+                  endTime: '14:00'
+                  bookerName: Employee 1
+                  attendeeCount: 6
+      responses:
+        '201':
+          description: Booking recorded (FR-05, AC-02)
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+              examples:
+                booked:
+                  value:
+                    bookingNumber: BK-000001
+                    roomId: room-c
+                    roomName: Room C
+                    meetingDate: '2026-12-18'
+                    startTime: '10:00'
+                    endTime: '11:00'
+                    bookerName: Employee 1
+                    attendeeCount: 6
+        '400':
+          description: "RBK-4001 – a field is missing or unreadable, or the room is unknown"
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                RBK-4001:
+                  value:
+                    errors:
+                      - { code: RBK-4001, message: "Please choose a room, a date, a start time and an end time, and enter the number of people.", field: meetingDate }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+        '409':
+          description: "RBK-4091 – the room is already booked for part of that time (BR-01, BR-11, AC-04, AC-05)"
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                RBK-4091:
+                  value:
+                    errors:
+                      - { code: RBK-4091, message: "The room is already booked for part of that time.", field: null }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+        '422':
+          description: >
+            One or more booking rules broken, all returned together (FR-03, Q-02):
+            RBK-4221 Please enter your name. (BR-10);
+            RBK-4222 The name can be up to 50 characters. (BR-10);
+            RBK-4223 At least 1 person must attend. (BR-06);
+            RBK-4224 <Room name> holds up to <seats> people. (BR-06);
+            RBK-4225 That date has passed. (BR-07);
+            RBK-4226 You can book up to 30 days ahead. (BR-07);
+            RBK-4227 The meeting must start and end on the hour or half hour. (BR-03);
+            RBK-4228 The meeting must be between 9:00 am and 6:00 pm. (BR-02);
+            RBK-4229 The end time must be after the start time. (BR-04);
+            RBK-42210 A booking can be at most 3 hours. (BR-05);
+            RBK-42211 That time has already started. (BR-08, BR-09)
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                severalProblems:
+                  summary: AC-06
+                  value:
+                    errors:
+                      - { code: RBK-4227, message: "The meeting must start and end on the hour or half hour.", field: startTime }
+                      - { code: RBK-42210, message: "A booking can be at most 3 hours.", field: endTime }
+                      - { code: RBK-4224, message: "Room A holds up to 4 people.", field: attendeeCount }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+                nameMissing:
+                  summary: AC-03 name empty
+                  value:
+                    errors:
+                      - { code: RBK-4221, message: "Please enter your name.", field: bookerName }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+        '500':
+          description: "RBK-5001 – a fault on the office's side (FR-06, AC-08)"
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                RBK-5001:
+                  value:
+                    errors:
+                      - { code: RBK-5001, message: "We couldn't book the room right now, please try again.", field: null }
+                    correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
+                    timestamp: '2026-12-17T04:30:00Z'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Traces one request in the logs; created by the API when missing.
+      schema:
+        type: string
+  headers:
+    CorrelationId:
+      description: The request's correlation ID.
+      schema:
+        type: string
+  schemas:
+    Room:
+      type: object
+      required: [roomId, roomName, seatCount]
+      properties:
+        roomId:
+          type: string
+          enum: [room-a, room-b, room-c]
+        roomName:
+          type: string
+          example: Room A
+        seatCount:
+          type: integer
+          example: 4
+    RoomListResponse:
+      type: object
+      required: [rooms]
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+    CreateBookingRequest:
+      type: object
+      required: [roomId, meetingDate, startTime, endTime, bookerName, attendeeCount]
+      properties:
+        roomId:
+          type: string
+          enum: [room-a, room-b, room-c]
+          description: The room to book. Missing or unknown gives RBK-4001.
+        meetingDate:
+          type: string
+          format: date
+          description: "Today up to today + 30 days inclusive, Asia/Kolkata (BR-07, BR-09)."
+        startTime:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 09:00 or later (BR-02); for today not earlier than now to the minute (BR-08)."
+        endTime:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 18:00 or earlier (BR-02); after startTime (BR-04); at most 3 hours after startTime (BR-05)."
+        bookerName:
+          type: string
+          description: "Trimmed, then 1 to 50 characters (BR-10). Not checked against maxLength here so the API can return RBK-4221 or RBK-4222."
+        attendeeCount:
+          type: integer
+          description: "1 up to the room's seatCount (BR-06)."
+    BookingResponse:
+      type: object
+      required: [bookingNumber, roomId, roomName, meetingDate, startTime, endTime, bookerName, attendeeCount]
+      properties:
+        bookingNumber:
+          type: string
+          pattern: '^BK-[0-9]{6}$'
+          example: BK-000001
+        roomId:
+          type: string
+          enum: [room-a, room-b, room-c]
+        roomName:
+          type: string
+        meetingDate:
+          type: string
+          format: date
+        startTime:
+          type: string
+        endTime:
+          type: string
+        bookerName:
+          type: string
+          description: Trimmed name
+        attendeeCount:
+          type: integer
+    ErrorDetail:
+      type: object
+      required: [code, message, field]
+      properties:
+        code:
+          type: string
+          enum: [RBK-4001, RBK-4221, RBK-4222, RBK-4223, RBK-4224, RBK-4225, RBK-4226, RBK-4227, RBK-4228, RBK-4229, RBK-42210, RBK-42211, RBK-4091, RBK-5001, RBK-5002]
+        message:
+          type: string
+        field:
+          type: string
+          nullable: true
+    ErrorResponse:
+      type: object
+      required: [errors, correlationId, timestamp]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
