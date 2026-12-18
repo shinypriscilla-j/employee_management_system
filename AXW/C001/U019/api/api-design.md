@@ -3,7 +3,7 @@
 | Field | Details |
 | --- | --- |
 | **API Name** | Room Booker API |
-| **Version** | v1.2.0 |
+| **Version** | v1.3.0 |
 | **Status** | In Review |
 | **Target Repo** | `ArunVijay-VS/room_booker_api` |
 | **Target Branch** | `AXW-C001-U019-api` |
@@ -113,14 +113,16 @@ None.
 
 #### Request Body Schema – `CreateBookingRequest`
 
+The body is a JSON object. Every field is needed for a booking, but the API accepts the request with any field missing, `null` or of another type, and checks the values itself (§ 5), so that an incomplete form is answered with every reason rather than refused by a schema check (AC-12). The request is not validated against the `openapi.yaml` schema before § 5 runs; there every field is optional and nullable, and the Type below is what a correct booking sends. The booking page sends all six fields, an empty one as `null`.
+
 | Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
-| `roomId` | string (enum) | Yes | `room-a`, `room-b`, `room-c` (FR-01). Missing or unknown → `RBK-4001` (AC-12). | The room to book |
-| `meetingDate` | string (date, `YYYY-MM-DD`) | Yes | From today up to today + 30 days inclusive, in Asia/Kolkata (BR-07, BR-09). Missing or not a date → `RBK-4001` (AC-12). | The date of the meeting |
-| `startTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing or not a time → `RBK-4001` (AC-12). | When the meeting starts, office local time |
-| `endTime` | string (`HH:MM`, 24-hour) | Yes | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing or not a time → `RBK-4001` (AC-12). | When the meeting ends, office local time |
-| `bookerName` | string | Yes | Spaces at the start and end are removed first; then 1–50 characters (BR-10, Q-03). Missing counts as empty → `RBK-4221` (AC-12). | Name of the person booking |
-| `attendeeCount` | integer | Yes | 1 up to the room's `seatCount` inclusive (BR-06). Missing or not a whole number → `RBK-4001` (AC-12). | Number of people attending |
+| `roomId` | string | Yes (checked by the API, § 5) | `room-a`, `room-b` or `room-c` (FR-01). Missing, `null` or any other value → `RBK-4001` (AC-12). | The room to book |
+| `meetingDate` | string (date, `YYYY-MM-DD`) | Yes (checked by the API, § 5) | From today up to today + 30 days inclusive, in Asia/Kolkata (BR-07, BR-09). Missing, `null` or not a date → `RBK-4001` (AC-12). | The date of the meeting |
+| `startTime` | string (`HH:MM`, 24-hour) | Yes (checked by the API, § 5) | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); for today, not earlier than the current Asia/Kolkata time to the minute (BR-08, DEC-02). Missing, `null` or not a time → `RBK-4001` (AC-12). | When the meeting starts, office local time |
+| `endTime` | string (`HH:MM`, 24-hour) | Yes (checked by the API, § 5) | Minutes `00` or `30` (BR-03); from 09:00 to 18:00 inclusive (BR-02); after `startTime` (BR-04); at most 3 hours after `startTime` (BR-05). Missing, `null` or not a time → `RBK-4001` (AC-12). | When the meeting ends, office local time |
+| `bookerName` | string | Yes (checked by the API, § 5) | Spaces at the start and end are removed first; then 1–50 characters (BR-10, Q-03). Missing or `null` counts as empty → `RBK-4221` (AC-12). | Name of the person booking |
+| `attendeeCount` | integer | Yes (checked by the API, § 5) | 1 up to the room's `seatCount` inclusive (BR-06). Missing, `null` or not a whole number (e.g. `"six"`, `2.5`) → `RBK-4001` (AC-12). | Number of people attending |
 
 The server sets `bookingNumber`. No time zone is sent: dates and times are office local time (Asia/Kolkata, BR-09).
 
@@ -252,9 +254,12 @@ Every refusal is returned at once in `errors` (Q-02, Q-07). The booking page sho
 
 #### How a `POST /bookings` request is checked (FR-03, FR-04)
 
-1. **Readable fields.** If `roomId`, `meetingDate`, `startTime`, `endTime` or `attendeeCount` is missing or unreadable (unknown room, not a date, not `HH:MM`, not a whole number), one `RBK-4001` entry is added for the whole request, with `field` null (Q-07, AC-12).
+No schema check runs before these steps (§ 3).
+
+0. **Body.** If the body is not a JSON object (empty, not JSON, or a JSON array, string or number), `400` is returned at once with one `RBK-4001` entry, `field` null; nothing else is checked.
+1. **Readable fields.** If `roomId`, `meetingDate`, `startTime`, `endTime` or `attendeeCount` is missing, `null` or unreadable (unknown room, not a date, not `HH:MM`, not a whole number), one `RBK-4001` entry is added for the whole request, with `field` null (Q-07, AC-12).
 2. **Booking rules.** Every rule whose fields are present and readable is checked, and every one broken is added; each code is added at most once per request (Q-02, Q-07, AC-06, AC-12):
-   - `RBK-4221`, `RBK-4222` – always; a missing `bookerName` counts as empty.
+   - `RBK-4221`, `RBK-4222` – always; a missing or `null` `bookerName` counts as empty.
    - `RBK-4223` – when `attendeeCount` is readable; `RBK-4224` – when `attendeeCount` and `roomId` are readable.
    - `RBK-4225`, `RBK-4226` – when `meetingDate` is readable.
    - `RBK-4227` – when a readable `startTime` or `endTime` has minutes other than `00` or `30`.
@@ -271,8 +276,8 @@ Every refusal is returned at once in `errors` (Q-02, Q-07). The booking page sho
 
 | HTTP Status | Error Code | Message | Cause | Consumer Action |
 | --- | --- | --- | --- | --- |
-| `400` | `RBK-4001` | Please choose a room, a date, a start time and an end time, and enter the number of people. | Room, date, start time, end time or number of people missing or unreadable, or the room is unknown (Q-07, AC-12) | Show the message with any other reasons; keep the values; employee completes the form |
-| `422` | `RBK-4221` | Please enter your name. | Name missing, empty or only spaces (BR-10, AC-03, AC-12) | Show the message; keep the values; employee enters a name |
+| `400` | `RBK-4001` | Please choose a room, a date, a start time and an end time, and enter the number of people. | Room, date, start time, end time or number of people missing, `null` or unreadable, or the room is unknown (Q-07, AC-12); or the body is not a JSON object (§ 5 step 0) | Show the message with any other reasons; keep the values; employee completes the form |
+| `422` | `RBK-4221` | Please enter your name. | Name missing, `null`, empty or only spaces (BR-10, AC-03, AC-12) | Show the message; keep the values; employee enters a name |
 | `422` | `RBK-4222` | The name can be up to 50 characters. | Name longer than 50 characters after trimming (BR-10, AC-03) | Show the message; keep the values; employee shortens the name |
 | `422` | `RBK-4223` | At least 1 person must attend. | `attendeeCount` less than 1 (BR-06, AC-03) | Show the message; keep the values; employee corrects the number |
 | `422` | `RBK-4224` | `<Room name>` holds up to `<seats>` people. – e.g. "Room A holds up to 4 people." | `attendeeCount` more than the room's seats (BR-06, AC-03, AC-06) | Show the message; keep the values; employee picks a bigger room or fewer people |
@@ -430,7 +435,7 @@ N/A – because the unit calls no third-party API.
 | DD-04 | The three rooms and their seats are in a config file in the API repo that IT edits; the booking page loads them with `GET /rooms`. | One source for the room list (IN-11) | `@ArunVijay-VS` | 2026-12-18 |
 | DD-05 | `RBK-4001` is one entry per request, returned together with every rule that can still be checked; `RBK-5002` is the room-list fault. | Messages and behaviour agreed in requirements Q-07 (AC-12) and Q-08 (AC-13) | `@ArunVijay-VS` | 2026-12-18 |
 | DD-06 | The API allows CORS only from the booking page's origin, set in `ALLOWED_ORIGINS` (default `http://localhost:5173`). | The booking page is in a separate repo on another origin | `@ArunVijay-VS` | 2026-12-18 |
-| DD-07 | Every booking rule is checked by the API only. The booking page sends what was typed and shows the API's messages. `OFFICE_CLOCK_OVERRIDE` fixes the server's "now" for local testing. | One place for the rules; every AC-03 row can be tested on screen and through the API | `@ArunVijay-VS` | 2026-12-18 |
+| DD-07 | Every booking rule is checked by the API only, from the raw request: no schema check rejects a request before § 5, so a missing, `null` or wrong-type field gives `RBK-4001`. The booking page sends what was typed (an empty field as `null`) and shows the API's messages. `OFFICE_CLOCK_OVERRIDE` fixes the server's "now" for local testing. | One place for the rules; every AC-03 and AC-12 row can be tested on screen and through the API | `@ArunVijay-VS` | 2026-12-18 |
 | DD-08 | Not deployed; runs only locally. | Demo project | `@ArunVijay-VS` | 2026-12-18 |
 
 ---
@@ -473,6 +478,7 @@ N/A – because the unit calls no third-party API.
 | 1.0.0 | 2026-12-18 | `@ArunVijay-VS` | Initial version |
 | 1.1.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fixes: `RBK-4001` returned with every other checkable reason (F-01, AC-12); `RBK-4001` and `RBK-5002` traced to AC-12 / AC-13 (F-03); every validation code named in § 8 (F-07) |
 | 1.2.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix: `startTime` and `endTime` each checked against 09:00–18:00, so `RBK-4228` is also returned when the end is not after the start (BR-02); each code added at most once per request |
+| 1.3.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix, matching `openapi.yaml` v1.3.0: no schema check before § 5; every request field may be missing, `null` or of another type and is checked by the API (`RBK-4001`, AC-12); a body that is not a JSON object returns `400 RBK-4001` alone (§ 5 step 0) |
 
 ## Approvals
 
