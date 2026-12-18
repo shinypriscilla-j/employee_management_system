@@ -60,18 +60,20 @@ paths:
       operationId: createBooking
       summary: Book a meeting room
       description: >
-        FR-02, FR-03, FR-04, FR-05, FR-06. The request schema accepts any field missing or null so that
-        an incomplete form reaches the API's own checks (AC-12); the API, not the schema, checks every
-        value. Checks: (1) if roomId, meetingDate, startTime, endTime or attendeeCount is missing, null
-        or unreadable (unknown room, not YYYY-MM-DD, not HH:MM, not a whole number), one RBK-4001 entry
-        (field null) is added (Q-07, AC-12); (2) every booking rule whose fields are present and readable
-        is checked and every one broken is added, each code at most once - a missing or null bookerName
-        counts as empty (RBK-4221); RBK-4228 when startTime or endTime is before 09:00 or after 18:00;
-        RBK-4229 stops RBK-42210; RBK-4225 stops RBK-42211; (3) if anything was added, all entries are
-        returned together: 400 when RBK-4001 is among them, otherwise 422; (4) only when nothing was
-        added, under one lock, an overlap with an existing booking of the same room (existing start <
-        new end and new start < existing end) returns 409 RBK-4091, otherwise the booking is recorded
-        and 201 is returned; (5) any unexpected failure returns 500 RBK-5001.
+        FR-02, FR-03, FR-04, FR-05, FR-06. No schema check runs before the API's own checks: any field
+        may be missing, null or of another type, so that an incomplete form reaches the checks (AC-12).
+        Checks (api-design.md § 5): (0) a body that is not a JSON object returns 400 with one RBK-4001
+        entry (field null) and nothing else is checked; (1) if roomId, meetingDate, startTime, endTime or
+        attendeeCount is missing, null or unreadable (unknown room, not YYYY-MM-DD, not HH:MM, not a whole
+        number), one RBK-4001 entry (field null) is added (Q-07, AC-12); (2) every booking rule whose
+        fields are present and readable is checked and every one broken is added, each code at most
+        once - a missing or null bookerName counts as empty (RBK-4221); RBK-4228 when startTime or endTime
+        is before 09:00 or after 18:00; RBK-4229 stops RBK-42210; RBK-4225 stops RBK-42211; (3) if
+        anything was added, all entries are returned together: 400 when RBK-4001 is among them,
+        otherwise 422; (4) only when nothing was added, under one lock, an overlap with an existing
+        booking of the same room (existing start < new end and new start < existing end) returns 409
+        RBK-4091, otherwise the booking is recorded and 201 is returned; (5) any unexpected failure
+        returns 500 RBK-5001.
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       requestBody:
@@ -133,7 +135,8 @@ paths:
           description: >
             RBK-4001 – room, date, start time, end time or number of people missing, null or unreadable,
             or the room is unknown (Q-07, AC-12); returned together with every other rule broken
-            (RBK-4221 to RBK-42211 as listed under 422). Also returned when the body is not JSON.
+            (RBK-4221 to RBK-42211 as listed under 422). Also returned, as the only entry, when the body
+            is not a JSON object (empty, not JSON, or a JSON array, string or number).
           headers:
             X-Correlation-ID:
               $ref: '#/components/headers/CorrelationId'
@@ -259,10 +262,12 @@ components:
     CreateBookingRequest:
       type: object
       description: >
-        Every field is needed for a booking, but none is enforced by this schema: each may be missing
-        or null, and any value is accepted here. The API checks the values itself (api-design.md § 5):
-        a missing, null or unreadable roomId, meetingDate, startTime, endTime or attendeeCount gives
-        RBK-4001; a missing or null bookerName counts as empty and gives RBK-4221.
+        Every field is needed for a booking, but none is required or enforced by a schema check:
+        the request is not validated against this schema. Each field's type is what a correct booking
+        sends. A field that is missing, null or of another type (e.g. attendeeCount "six" or 2.5) is
+        still accepted and answered by the API's own checks (api-design.md § 5): roomId, meetingDate,
+        startTime, endTime or attendeeCount gives RBK-4001; a missing or null bookerName counts as empty
+        and gives RBK-4221.
       properties:
         roomId:
           type: string
@@ -292,7 +297,7 @@ components:
         attendeeCount:
           type: integer
           nullable: true
-          description: "Whole number from 1 up to the room's seatCount (BR-06). Missing, null or not a whole number gives RBK-4001 (checked by the API)."
+          description: "Whole number from 1 up to the room's seatCount (BR-06). Missing, null or not a whole number gives RBK-4001."
           example: 6
     BookingResponse:
       type: object
