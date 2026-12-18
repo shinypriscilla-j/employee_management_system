@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Room Booker API
-  version: 1.1.0
+  version: 1.2.0
   description: >
     Book one of the office's three meeting rooms without signing in (unit AXW-C001-U019).
     Dates and times are office local time, Asia/Kolkata. Every problem found is
@@ -63,7 +63,8 @@ paths:
         FR-02, FR-03, FR-04, FR-05, FR-06. Checks: (1) if roomId, meetingDate, startTime, endTime or
         attendeeCount is missing or unreadable, one RBK-4001 entry (field null) is added (Q-07, AC-12);
         (2) every booking rule whose fields are present and readable is checked and every one broken is
-        added - a missing bookerName counts as empty (RBK-4221); RBK-4229 stops RBK-42210; RBK-4225 stops
+        added, each code at most once - a missing bookerName counts as empty (RBK-4221); RBK-4228 when
+        startTime or endTime is before 09:00 or after 18:00; RBK-4229 stops RBK-42210; RBK-4225 stops
         RBK-42211; (3) if anything was added, all entries are returned together: 400 when RBK-4001 is among
         them, otherwise 422; (4) only when nothing was added, under one lock, an overlap with an existing
         booking of the same room (existing start < new end and new start < existing end) returns 409
@@ -267,11 +268,11 @@ components:
         startTime:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 09:00 or later (BR-02); for today not earlier than now to the minute (BR-08). Missing or not a time gives RBK-4001."
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); from 09:00 to 18:00 (BR-02); for today not earlier than now to the minute (BR-08). Missing or not a time gives RBK-4001."
         endTime:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 18:00 or earlier (BR-02); after startTime (BR-04); at most 3 hours after startTime (BR-05). Missing or not a time gives RBK-4001."
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); from 09:00 to 18:00 (BR-02); after startTime (BR-04); at most 3 hours after startTime (BR-05). Missing or not a time gives RBK-4001."
         bookerName:
           type: string
           description: "Trimmed, then 1 to 50 characters (BR-10). Missing counts as empty and gives RBK-4221. Not checked against maxLength here so the API can return RBK-4221 or RBK-4222."
