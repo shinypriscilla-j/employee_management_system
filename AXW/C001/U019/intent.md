@@ -52,7 +52,7 @@ All examples assume that today is 17 December 2026 and the time is 10:00 am offi
 | BR-08 | **Not already started.** For today, the start time must not be earlier than the current time. A meeting that starts at exactly the current time is allowed. | At 10:00, today 10:00–10:30 is booked. Today 09:30–10:30 is refused: that time has already started. |
 | BR-09 | **Office local time.** "Today", "now" and office hours are judged in the office's local time zone, not the time on the employee's device or the server. | An employee whose phone is set to another time zone gets the same result as one in the office. |
 | BR-10 | **Name required.** Every booking needs the booker's name, at least 1 and at most 50 characters. | Name left empty is refused: "please enter your name". A 51-character name is refused. |
-| BR-11 | **First come, first served.** If two people try to book overlapping times in the same room at the same moment, only one succeeds. The other is told the room is already taken. | Priya and Sam both submit Room B 18 Dec 10:00–11:00 at the same moment. One is booked; the other sees that the room is already taken. |
+| BR-11 | **First come, first served.** If two people try to book overlapping times in the same room at the same moment, only one succeeds. The other is told the room is already booked for part of that time. | Priya and Sam both submit Room B 18 Dec 10:00–11:00 at the same moment. One is booked; the other sees that the room is already booked for part of that time. |
 
 ## Dependencies
 
@@ -67,3 +67,4 @@ None.
 | DEC-03 | Can rooms be booked on weekends and public holidays? | Yes, on any day of the week, between 9:00 am and 6:00 pm. | `@ArunVijay-VS` | 2026-12-18 |
 | DEC-04 | Must the end time be after the start time? | Yes. The shortest booking is 30 minutes; an end time equal to or before the start is refused. | `@ArunVijay-VS` | 2026-12-18 |
 | DEC-05 | What are the lane and type? | Lane: new-feature. Type: API + UI. | `@ArunVijay-VS` | 2026-12-18 |
+| DEC-06 | What is the other person told when they lose a simultaneous booking (BR-11)? | The same as any overlap: the room is already booked for part of that time (readiness finding F-05). | `@ArunVijay-VS` | 2026-12-18 |
