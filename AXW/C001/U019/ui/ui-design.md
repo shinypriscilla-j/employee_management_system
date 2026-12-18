@@ -7,7 +7,7 @@
 | **Epic / Ticket** | AXW-C001-U019 – book-meeting-room |
 | **Target Repo** | `ArunVijay-VS/room_booker_ui` |
 | **Target Branch** | `AXW-C001-U019-ui` |
-| **Version** | v1.2.0 |
+| **Version** | v1.3.0 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -74,16 +74,18 @@ flowchart TD
 
 #### Content and Components
 
+Every Book sends all six fields of `CreateBookingRequest`; an empty field is sent as `null`, never left out (AC-12).
+
 | Element | Component | Data Source / Field | Behavior / Notes |
 |---|---|---|---|
 | Brand label "Room Booker" | Small text above the heading, with a decorative mark (`aria-hidden`) | – | Static (D-006) |
 | Page heading "Book a meeting room" | Heading (h1) | – | First heading on the page |
 | Intro line "Choose a room and a time. No sign-in needed." | Paragraph under the heading | – | Static (D-006) |
-| Room | Select with label "Room" | `GET /rooms` → `rooms[]`: option text `roomName (seatCount seats)`, value `roomId` | First option "Choose a room" (empty value) is selected at start (D-006); then, in the order returned, "Room A (4 seats)", "Room B (8 seats)", "Room C (12 seats)" (AC-01). When the rooms can't be loaded, only "Choose a room" is shown and the select is disabled (AC-13). |
-| Date | Date input with label "Date" | – | Sends `meetingDate` as `YYYY-MM-DD`. Does not block any date; the API decides (D-002). |
-| Start time | Time input with label "Start time" | – | Sends `startTime` as `HH:MM`. Does not block any time. |
-| End time | Time input with label "End time" | – | Sends `endTime` as `HH:MM`. Does not block any time. |
-| Your name | Text input with label "Your name" | – | Sends `bookerName` as typed. |
+| Room | Select with label "Room" | `GET /rooms` → `rooms[]`: option text `roomName (seatCount seats)`, value `roomId` | First option "Choose a room" (empty value) is selected at start (D-006); then, in the order returned, "Room A (4 seats)", "Room B (8 seats)", "Room C (12 seats)" (AC-01). Sends `roomId`, or `null` while "Choose a room" is selected. When the rooms can't be loaded, only "Choose a room" is shown and the select is disabled (AC-13). |
+| Date | Date input with label "Date" | – | Sends `meetingDate` as `YYYY-MM-DD`, or `null` when empty. Does not block any date; the API decides (D-002). |
+| Start time | Time input with label "Start time" | – | Sends `startTime` as `HH:MM`, or `null` when empty. Does not block any time. |
+| End time | Time input with label "End time" | – | Sends `endTime` as `HH:MM`, or `null` when empty. Does not block any time. |
+| Your name | Text input with label "Your name" | – | Sends `bookerName` as typed (an empty string when empty). |
 | Number of people | Number input with label "Number of people" | – | Sends `attendeeCount` as a whole number, or `null` when empty or not a whole number. |
 | Book | Primary button | – | Disabled and labelled "Booking…" while the request is in progress, so a second press sends nothing. |
 | Clear | Secondary button | – | Always enabled, except while a booking is in progress. |
@@ -219,3 +221,4 @@ None.
 | 1.0.0 | 2026-12-18 | `@ArunVijay-VS` | Initial version |
 | 1.1.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fixes: fields locked while booking, brand label, intro line and "Choose a room" option from the mock-up (F-02, F-06); AC-12 and AC-13 traced (F-03); every error code named in § 8 (F-07) |
 | 1.2.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix: Room select disabled and showing only "Choose a room" when the rooms can't be loaded (AC-13); start and end time each from 09:00 to 18:00 (BR-02) |
+| 1.3.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix: every Book sends all six fields, an empty one as `null` (AC-12), matching openapi.yaml v1.3.0 |
