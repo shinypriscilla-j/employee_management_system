@@ -35,9 +35,9 @@
 
 | ID | Requirement | From |
 |---|---|---|
-| FR-01 | The system shall offer the office's meeting rooms, each with its number of seats, for the employee to choose from. | IN-01, IN-11 |
+| FR-01 | The system shall offer the office's meeting rooms, each with its number of seats, for the employee to choose from. | IN-01, IN-11, Q-08 |
 | FR-02 | The system shall let an employee request a booking by giving a room, a date, a start time, an end time, their name and the number of people attending, without signing in, on a phone or a laptop, and using a keyboard only or a screen reader. | IN-02, IN-03, IN-08, IN-09, Q-05 |
-| FR-03 | The system shall refuse a booking request that breaks any booking rule, telling the employee every reason it was refused in plain English. | IN-05, IN-10, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, DEC-01, DEC-02, DEC-03, DEC-04, Q-01, Q-02, Q-03 |
+| FR-03 | The system shall refuse a booking request that breaks any booking rule, telling the employee every reason it was refused in plain English. | IN-05, IN-10, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, DEC-01, DEC-02, DEC-03, DEC-04, Q-01, Q-02, Q-03, Q-07 |
 | FR-04 | The system shall never let two bookings of the same room overlap in time, including when the requests arrive at the same moment, and shall tell the refused employee that the room is already booked. | IN-05, BR-01, BR-11 |
 | FR-05 | The system shall record an accepted booking and straight away show a confirmation with a booking number and the booking details. | IN-04, Q-04 |
 | FR-06 | The system shall, when a booking cannot be made because of a fault on the office's side, show a friendly try-again message and keep what the employee typed. | IN-06, IN-10 |
@@ -116,7 +116,7 @@ After a refusal, the existing booking is unchanged and nothing new is booked.
 **AC-05 – Two people book the same slot at the same moment (FR-04)**
 - Given Room C is free on 18 December 2026 from 14:00 to 15:00
 - When Employee 1 and Employee 2 both press Book for Room C, 18 December 2026, 14:00 to 15:00, at the same moment
-- Then exactly one of them sees a confirmation. The other is told the room is already booked for that time, and nothing is booked for them.
+- Then exactly one of them sees a confirmation. The other is told the room is already booked for part of that time, and nothing is booked for them.
 
 **AC-06 – Several problems at once (FR-03)**
 - Given Employee 1 has filled in Room A, 18 December 2026, 10:15 to 14:00, name "Employee 1", 6 people
@@ -165,6 +165,27 @@ After a refusal, the existing booking is unchanged and nothing new is booked.
   - the screen reader announces each field's label and the confirmation or refusal message when it appears
   - the page meets WCAG 2.1 level AA
 
+**AC-12 – Incomplete form (FR-03)**
+- Given Employee 1 has filled in Room C, 18 December 2026, 10:00 to 11:00, name "Employee 1", 6 people, except for what each case below leaves out
+- When they press Book
+- Then the outcome for each case below
+
+| Case | Left out | Name | Outcome |
+|---|---|---|---|
+| No room | Room | Employee 1 | Refused: please choose a room, a date, a start time and an end time, and enter the number of people |
+| No date | Date | Employee 1 | Refused: please choose a room, a date, a start time and an end time, and enter the number of people |
+| No start time | Start time | Employee 1 | Refused: please choose a room, a date, a start time and an end time, and enter the number of people |
+| No end time | End time | Employee 1 | Refused: please choose a room, a date, a start time and an end time, and enter the number of people |
+| No number of people | Number of people | Employee 1 | Refused: please choose a room, a date, a start time and an end time, and enter the number of people |
+| No room and no name | Room | (empty) | Refused, with both reasons shown together: please choose a room, a date, a start time and an end time, and enter the number of people · please enter your name |
+
+These apply to every row: nothing is booked, and every value Employee 1 entered stays in the form.
+
+**AC-13 – Rooms cannot be loaded (FR-01)**
+- Given the room list cannot be loaded because of a fault on the office's side
+- When Employee 1 opens the booking page
+- Then they see "We couldn't load the rooms right now, please try again", with no technical codes, and Book cannot be pressed
+
 ## Business Rules
 
 | ID | Rule | Used In |
@@ -178,8 +199,8 @@ After a refusal, the existing booking is unchanged and nothing new is booked.
 | BR-07 | A booking can be made from today up to 30 days ahead, inclusive. | AC-03 |
 | BR-08 | For today, the start time must not be earlier than the current time; starting at exactly the current time is allowed. | AC-03, AC-07 |
 | BR-09 | "Today", "now" and office hours are judged in India Standard Time (Asia/Kolkata), not the employee's device or the server. | AC-03, AC-07 |
-| BR-10 | The booker's name is required, 1 to 50 characters, after removing spaces at the start and end. | AC-03 |
-| BR-11 | When two requests for overlapping times in the same room arrive at the same moment, only one succeeds; the other is told the room is already booked. | AC-05 |
+| BR-10 | The booker's name is required, 1 to 50 characters, after removing spaces at the start and end. | AC-03, AC-12 |
+| BR-11 | When two requests for overlapping times in the same room arrive at the same moment, only one succeeds; the other is told the room is already booked for part of that time. | AC-05 |
 
 ## Clarifications
 
@@ -191,3 +212,5 @@ After a refusal, the existing booking is unchanged and nothing new is booked.
 | Q-04 | What does the confirmation show, what happens to the form after success, and what does clearing do? | The confirmation shows the booking number, room, date, start time, end time, name and number of people. The form clears after a successful booking. Clearing empties every field and removes any confirmation or refusal message. | FR-05, FR-07, AC-02, AC-09 | Answered |
 | Q-05 | What measurable targets apply to phone/laptop use and accessibility? | WCAG 2.1 level AA; usable without sideways scrolling from a 320 px-wide screen up to a laptop. | FR-02, AC-10, AC-11 | Answered |
 | Q-06 | The unit has 7 FRs, above the guide of about 6. Accept it as one unit? | Accepted. Size was settled at intent, and the FRs are one booking flow. | FR-01 to FR-07 | Answered |
+| Q-07 | What is the employee told when the room, date, start time, end time or number of people is missing, and are the other reasons shown too? | "Please choose a room, a date, a start time and an end time, and enter the number of people.", shown together with every other reason that can still be checked (e.g. "Please enter your name."), so every problem is shown at once as in Q-02. | FR-03, AC-12 | Answered |
+| Q-08 | What is the employee told when the room list cannot be loaded? | "We couldn't load the rooms right now, please try again.", and Book cannot be pressed until the rooms load. | FR-01, AC-13 | Answered |
