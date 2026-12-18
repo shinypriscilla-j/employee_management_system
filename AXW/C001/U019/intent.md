@@ -51,7 +51,7 @@ All examples assume that today is 17 December 2026 and the time is 10:00 am offi
 | BR-07 | **Booking window.** A booking can be made for any date from today up to 30 days ahead, inclusive. Past dates are refused. | 16 Jan 2027 is booked. 17 Jan 2027 is refused: more than 30 days ahead. 16 Dec 2026 is refused: the date has passed. |
 | BR-08 | **Not already started.** For today, the start time must not be earlier than the current time. A meeting that starts at exactly the current time is allowed. | At 10:00, today 10:00–10:30 is booked. Today 09:30–10:30 is refused: that time has already started. |
 | BR-09 | **Office local time.** "Today", "now" and office hours are judged in the office's local time zone, not the time on the employee's device or the server. | An employee whose phone is set to another time zone gets the same result as one in the office. |
-| BR-10 | **Name required.** Every booking needs the booker's name, at least 1 and at most 50 characters. | Name left empty is refused: "please enter your name". A 51-character name is refused. |
+| BR-10 | **Name required.** Every booking needs the booker's name. Spaces at the start and end are removed first; the name left must be at least 1 and at most 50 characters. | Name left empty or only spaces is refused: "please enter your name". A 51-character name is refused. |
 | BR-11 | **First come, first served.** If two people try to book overlapping times in the same room at the same moment, only one succeeds. The other is told the room is already booked for part of that time. | Priya and Sam both submit Room B 18 Dec 10:00–11:00 at the same moment. One is booked; the other sees that the room is already booked for part of that time. |
 
 ## Dependencies
