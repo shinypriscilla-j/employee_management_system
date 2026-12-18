@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: Room Booker API
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Book one of the office's three meeting rooms without signing in (unit AXW-C001-U019).
-    Dates and times are office local time, Asia/Kolkata. Every booking rule broken is
+    Dates and times are office local time, Asia/Kolkata. Every problem found is
     returned together in one ErrorResponse; messages are plain English for the employee.
 servers:
   - url: http://localhost:8000/api/v1
@@ -18,7 +18,7 @@ paths:
       tags: [Rooms]
       operationId: listRooms
       summary: List the meeting rooms with their seat counts
-      description: "FR-01 (AC-01). Rooms come from the API's room config."
+      description: "FR-01 (AC-01, AC-13). Rooms come from the API's room config."
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       responses:
@@ -39,7 +39,7 @@ paths:
                       - { roomId: room-b, roomName: Room B, seatCount: 8 }
                       - { roomId: room-c, roomName: Room C, seatCount: 12 }
         '500':
-          description: "RBK-5002 – the rooms could not be loaded"
+          description: "RBK-5002 – the rooms could not be loaded (Q-08, AC-13)"
           headers:
             X-Correlation-ID:
               $ref: '#/components/headers/CorrelationId'
@@ -60,12 +60,15 @@ paths:
       operationId: createBooking
       summary: Book a meeting room
       description: >
-        FR-02, FR-03, FR-04, FR-05, FR-06. Checks: (1) a readable request, else 400 RBK-4001 alone;
-        (2) every booking rule, all broken rules returned together as 422 (RBK-4229 stops RBK-42210;
-        RBK-4225 stops RBK-42211); (3) only when no rule is broken, under one lock, an overlap
-        with an existing booking of the same room (existing start < new end and new start < existing end)
-        returns 409 RBK-4091, otherwise the booking is recorded and 201 is returned; (4) any unexpected
-        failure returns 500 RBK-5001.
+        FR-02, FR-03, FR-04, FR-05, FR-06. Checks: (1) if roomId, meetingDate, startTime, endTime or
+        attendeeCount is missing or unreadable, one RBK-4001 entry (field null) is added (Q-07, AC-12);
+        (2) every booking rule whose fields are present and readable is checked and every one broken is
+        added - a missing bookerName counts as empty (RBK-4221); RBK-4229 stops RBK-42210; RBK-4225 stops
+        RBK-42211; (3) if anything was added, all entries are returned together: 400 when RBK-4001 is among
+        them, otherwise 422; (4) only when nothing was added, under one lock, an overlap with an existing
+        booking of the same room (existing start < new end and new start < existing end) returns 409
+        RBK-4091, otherwise the booking is recorded and 201 is returned; (5) any unexpected failure returns
+        500 RBK-5001.
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       requestBody:
@@ -93,6 +96,14 @@ paths:
                   endTime: '14:00'
                   bookerName: Employee 1
                   attendeeCount: 6
+              noRoomNoName:
+                summary: AC-12 – no room and no name
+                value:
+                  meetingDate: '2026-12-18'
+                  startTime: '10:00'
+                  endTime: '11:00'
+                  bookerName: ''
+                  attendeeCount: 6
       responses:
         '201':
           description: Booking recorded (FR-05, AC-02)
@@ -115,7 +126,10 @@ paths:
                     bookerName: Employee 1
                     attendeeCount: 6
         '400':
-          description: "RBK-4001 – a field is missing or unreadable, or the room is unknown"
+          description: >
+            RBK-4001 – room, date, start time, end time or number of people missing or unreadable,
+            or the room is unknown (Q-07, AC-12); returned together with every other rule broken
+            (RBK-4221 to RBK-42211 as listed under 422).
           headers:
             X-Correlation-ID:
               $ref: '#/components/headers/CorrelationId'
@@ -124,10 +138,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               examples:
-                RBK-4001:
+                noRoomNoName:
+                  summary: AC-12 – no room and no name
                   value:
                     errors:
-                      - { code: RBK-4001, message: "Please choose a room, a date, a start time and an end time, and enter the number of people.", field: meetingDate }
+                      - { code: RBK-4001, message: "Please choose a room, a date, a start time and an end time, and enter the number of people.", field: null }
+                      - { code: RBK-4221, message: "Please enter your name.", field: bookerName }
                     correlationId: 3f2b6c1e-9a4d-4e2b-8c71-1d2e3f4a5b6c
                     timestamp: '2026-12-17T04:30:00Z'
         '409':
@@ -243,25 +259,25 @@ components:
         roomId:
           type: string
           enum: [room-a, room-b, room-c]
-          description: The room to book. Missing or unknown gives RBK-4001.
+          description: The room to book. Missing or unknown gives RBK-4001 (AC-12).
         meetingDate:
           type: string
           format: date
-          description: "Today up to today + 30 days inclusive, Asia/Kolkata (BR-07, BR-09)."
+          description: "Today up to today + 30 days inclusive, Asia/Kolkata (BR-07, BR-09). Missing or not a date gives RBK-4001."
         startTime:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 09:00 or later (BR-02); for today not earlier than now to the minute (BR-08)."
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 09:00 or later (BR-02); for today not earlier than now to the minute (BR-08). Missing or not a time gives RBK-4001."
         endTime:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 18:00 or earlier (BR-02); after startTime (BR-04); at most 3 hours after startTime (BR-05)."
+          description: "HH:MM office local time. Minutes 00 or 30 (BR-03); 18:00 or earlier (BR-02); after startTime (BR-04); at most 3 hours after startTime (BR-05). Missing or not a time gives RBK-4001."
         bookerName:
           type: string
-          description: "Trimmed, then 1 to 50 characters (BR-10). Not checked against maxLength here so the API can return RBK-4221 or RBK-4222."
+          description: "Trimmed, then 1 to 50 characters (BR-10). Missing counts as empty and gives RBK-4221. Not checked against maxLength here so the API can return RBK-4221 or RBK-4222."
         attendeeCount:
           type: integer
-          description: "1 up to the room's seatCount (BR-06)."
+          description: "1 up to the room's seatCount (BR-06). Missing or not a whole number gives RBK-4001."
     BookingResponse:
       type: object
       required: [bookingNumber, roomId, roomName, meetingDate, startTime, endTime, bookerName, attendeeCount]
