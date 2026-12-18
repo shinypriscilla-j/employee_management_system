@@ -7,7 +7,7 @@
 | **Epic / Ticket** | AXW-C001-U019 – book-meeting-room |
 | **Target Repo** | `ArunVijay-VS/room_booker_ui` |
 | **Target Branch** | `AXW-C001-U019-ui` |
-| **Version** | v1.1.0 |
+| **Version** | v1.2.0 |
 | **Status** | In Review |
 | **UI/UX Designer** | – |
 | **Product Owner** | – |
@@ -79,7 +79,7 @@ flowchart TD
 | Brand label "Room Booker" | Small text above the heading, with a decorative mark (`aria-hidden`) | – | Static (D-006) |
 | Page heading "Book a meeting room" | Heading (h1) | – | First heading on the page |
 | Intro line "Choose a room and a time. No sign-in needed." | Paragraph under the heading | – | Static (D-006) |
-| Room | Select with label "Room" | `GET /rooms` → `rooms[]`: option text `roomName (seatCount seats)`, value `roomId` | First option "Choose a room" (empty value) is selected at start (D-006); then, in the order returned, "Room A (4 seats)", "Room B (8 seats)", "Room C (12 seats)" (AC-01). |
+| Room | Select with label "Room" | `GET /rooms` → `rooms[]`: option text `roomName (seatCount seats)`, value `roomId` | First option "Choose a room" (empty value) is selected at start (D-006); then, in the order returned, "Room A (4 seats)", "Room B (8 seats)", "Room C (12 seats)" (AC-01). When the rooms can't be loaded, only "Choose a room" is shown and the select is disabled (AC-13). |
 | Date | Date input with label "Date" | – | Sends `meetingDate` as `YYYY-MM-DD`. Does not block any date; the API decides (D-002). |
 | Start time | Time input with label "Start time" | – | Sends `startTime` as `HH:MM`. Does not block any time. |
 | End time | Time input with label "End time" | – | Sends `endTime` as `HH:MM`. Does not block any time. |
@@ -89,13 +89,13 @@ flowchart TD
 | Clear | Secondary button | – | Always enabled, except while a booking is in progress. |
 | Problem list | Message panel with `role="alert"`, heading "We couldn't book the room" and a bullet list | `ErrorResponse` → `errors[].message` | One bullet per message, in the order returned (AC-03, AC-06, AC-12). Each field named by `errors[].field` gets `aria-invalid="true"` and is linked to its message with `aria-describedby`. Codes are never shown (IN-10). |
 | Confirmation | Message panel with `role="status"`, heading "Room booked" | `BookingResponse` → `bookingNumber`, `roomName`, `meetingDate`, `startTime`, `endTime`, `bookerName`, `attendeeCount` | Shows: Booking number, Room, Date (e.g. "18 December 2026"), Start, End, Name, Number of people (AC-02) |
-| Room list fault | Message panel with `role="alert"` | `ErrorResponse` → `errors[0].message` (`RBK-5002`), or the same text when the API cannot be reached | "We couldn't load the rooms right now, please try again." The Book button is disabled (AC-13). |
+| Room list fault | Message panel with `role="alert"` | `ErrorResponse` → `errors[0].message` (`RBK-5002`), or the same text when the API cannot be reached | "We couldn't load the rooms right now, please try again." The Book button and the Room select are disabled (AC-13). |
 
 #### User Actions
 
 | Action | Trigger | Result | API Call |
 |---|---|---|---|
-| Open the page | Page load | Rooms load into the Room select (AC-01); if they can't, the room list fault is shown and Book is disabled (AC-13) | `GET /rooms` |
+| Open the page | Page load | Rooms load into the Room select (AC-01); if they can't, the room list fault is shown and Book and the Room select are disabled (AC-13) | `GET /rooms` |
 | Book a valid request | Press Book (or Enter in a field) | Confirmation shown, every field emptied, focus moves to the confirmation heading (AC-02, AC-10, AC-11) | `POST /bookings` |
 | Book with rules broken or fields missing | Press Book | Problem list shows every message; values kept; focus moves to the problem list heading (AC-03, AC-06, AC-07, AC-12) | `POST /bookings` |
 | Book an overlapping slot | Press Book | Problem list shows "The room is already booked for part of that time."; values kept; focus to the problem list heading (AC-04, AC-05) | `POST /bookings` |
@@ -110,8 +110,8 @@ The page checks nothing itself: it sends what was typed and shows the API's mess
 |---|---|---|---|---|
 | Room (`roomId`) | select | Yes | One of the listed rooms | Please choose a room, a date, a start time and an end time, and enter the number of people. (`RBK-4001`, AC-12) |
 | Date (`meetingDate`) | date | Yes | Today up to 30 days ahead, office time Asia/Kolkata (BR-07, BR-09) | Missing: `RBK-4001` message · That date has passed. (`RBK-4225`) · You can book up to 30 days ahead. (`RBK-4226`) |
-| Start time (`startTime`) | time | Yes | On the hour or half hour (BR-03); 09:00 or later (BR-02); for today, not earlier than now (BR-08) | Missing: `RBK-4001` message · The meeting must start and end on the hour or half hour. (`RBK-4227`) · The meeting must be between 9:00 am and 6:00 pm. (`RBK-4228`) · That time has already started. (`RBK-42211`) |
-| End time (`endTime`) | time | Yes | On the hour or half hour (BR-03); 18:00 or earlier (BR-02); after start (BR-04); at most 3 hours after start (BR-05) | Missing: `RBK-4001` message · `RBK-4227` and `RBK-4228` messages · The end time must be after the start time. (`RBK-4229`) · A booking can be at most 3 hours. (`RBK-42210`) |
+| Start time (`startTime`) | time | Yes | On the hour or half hour (BR-03); from 09:00 to 18:00 (BR-02); for today, not earlier than now (BR-08) | Missing: `RBK-4001` message · The meeting must start and end on the hour or half hour. (`RBK-4227`) · The meeting must be between 9:00 am and 6:00 pm. (`RBK-4228`) · That time has already started. (`RBK-42211`) |
+| End time (`endTime`) | time | Yes | On the hour or half hour (BR-03); from 09:00 to 18:00 (BR-02); after start (BR-04); at most 3 hours after start (BR-05) | Missing: `RBK-4001` message · `RBK-4227` and `RBK-4228` messages · The end time must be after the start time. (`RBK-4229`) · A booking can be at most 3 hours. (`RBK-42210`) |
 | Your name (`bookerName`) | text | Yes | Trimmed, then 1–50 characters (BR-10) | Please enter your name. (`RBK-4221`) · The name can be up to 50 characters. (`RBK-4222`) |
 | Number of people (`attendeeCount`) | number | Yes | Whole number from 1 up to the room's seats (BR-06) | Missing: `RBK-4001` message · At least 1 person must attend. (`RBK-4223`) · Room A holds up to 4 people. (`RBK-4224`, room name and seats from the chosen room) |
 
@@ -126,7 +126,7 @@ The page checks nothing itself: it sends what was typed and shows the API's mess
 | **Empty** | N/A – because there are always three rooms (IN-11) | – | – |
 | **Error** | `POST /bookings` returns `400` / `422` / `409` | Problem list with every `errors[].message`; fields named in `errors[].field` marked invalid; values kept (AC-03, AC-04, AC-06, AC-12) | Screen 1 |
 | **Error** | `POST /bookings` returns `500`, or no response (network failure) | Problem list with "We couldn't book the room right now, please try again."; values kept (AC-08) | Screen 1 |
-| **Error** | `GET /rooms` returns `500`, or no response | "We couldn't load the rooms right now, please try again."; Book disabled (AC-13) | Screen 1 |
+| **Error** | `GET /rooms` returns `500`, or no response | "We couldn't load the rooms right now, please try again."; Room select disabled, showing only "Choose a room"; Book disabled (AC-13) | Screen 1 |
 | **Success** | `POST /bookings` returns `201` | Confirmation panel with the booking number and details; form emptied (AC-02) | Screen 1 |
 | **Partial Data** | N/A – because every response field is always present | – | – |
 | **No Permission** | N/A – because there is no sign-in and no actor is refused (OUT-04) | – | – |
@@ -175,7 +175,7 @@ API base URL from the setting `VITE_API_BASE_URL` (default `http://localhost:800
 
 | Method | Endpoint | Used by Screen | Purpose | UI Handling on Failure |
 |---|---|---|---|---|
-| `GET` | `/rooms` | Screen 1 | Load the rooms for the Room select (FR-01, AC-01) | `RBK-5002` or no response: show "We couldn't load the rooms right now, please try again."; disable Book; focus stays at the top of the page (AC-13) |
+| `GET` | `/rooms` | Screen 1 | Load the rooms for the Room select (FR-01, AC-01) | `RBK-5002` or no response: show "We couldn't load the rooms right now, please try again."; Room select disabled showing only "Choose a room"; disable Book; focus stays at the top of the page (AC-13) |
 | `POST` | `/bookings` | Screen 1 | Book a room (FR-02 to FR-06) | `RBK-4001`, `RBK-4221`, `RBK-4222`, `RBK-4223`, `RBK-4224`, `RBK-4225`, `RBK-4226`, `RBK-4227`, `RBK-4228`, `RBK-4229`, `RBK-42210`, `RBK-42211` (400 / 422): show every `errors[].message` in the problem list, mark each `errors[].field` invalid, keep values; focus to the problem list heading. `RBK-4091` (409): show "The room is already booked for part of that time.", keep values; focus to the problem list heading. `RBK-5001` (500) or no response: show "We couldn't book the room right now, please try again.", keep values; focus to the problem list heading. |
 
 ---
@@ -201,7 +201,7 @@ None.
 |---|---|---|---|---|
 | D-001 | React 18, Vite, TypeScript, Vitest with Testing Library, plain CSS | Stack chosen for the project | `@ArunVijay-VS` | 2026-12-18 |
 | D-002 | The page checks no rule itself: standard date, time and number fields that block no value; the API checks everything and the page shows its messages | One place for the rules; every AC-03 row can be tested on screen | `@ArunVijay-VS` | 2026-12-18 |
-| D-003 | When the rooms can't be loaded, show "We couldn't load the rooms right now, please try again." and disable Book | Agreed in requirements Q-08 (AC-13) | `@ArunVijay-VS` | 2026-12-18 |
+| D-003 | When the rooms can't be loaded, show "We couldn't load the rooms right now, please try again.", show only "Choose a room" in a disabled Room select, and disable Book | Agreed in requirements Q-08 (AC-13) | `@ArunVijay-VS` | 2026-12-18 |
 | D-004 | The API base URL comes from `VITE_API_BASE_URL`; the API allows this page's origin through CORS | The UI and API are separate repos on different origins | `@ArunVijay-VS` | 2026-12-18 |
 | D-005 | Not deployed; runs only locally at `http://localhost:5173` | Demo project | `@ArunVijay-VS` | 2026-12-18 |
 | D-006 | The design follows the stored mock-up: fields locked while a booking is in progress, the "Room Booker" brand label, the intro line, and the "Choose a room" first option | Readiness findings F-02 and F-06; the mock-up is the agreed screen | `@ArunVijay-VS` | 2026-12-18 |
@@ -218,3 +218,4 @@ None.
 |---|---|---|---|
 | 1.0.0 | 2026-12-18 | `@ArunVijay-VS` | Initial version |
 | 1.1.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fixes: fields locked while booking, brand label, intro line and "Choose a room" option from the mock-up (F-02, F-06); AC-12 and AC-13 traced (F-03); every error code named in § 8 (F-07) |
+| 1.2.0 | 2026-12-18 | `@ArunVijay-VS` | Readiness fix: Room select disabled and showing only "Choose a room" when the rooms can't be loaded (AC-13); start and end time each from 09:00 to 18:00 (BR-02) |
